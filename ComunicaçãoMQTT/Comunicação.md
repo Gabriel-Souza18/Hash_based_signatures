@@ -174,6 +174,18 @@ pio device monitor -b 115200
 pio run -e esp32dev_bench_wots -t upload
 pio device monitor -b 115200
 
+pio run -e esp32dev_bench_hors -t upload
+pio device monitor -b 115200
+
+pio run -e esp32dev_bench_horst -t upload
+pio device monitor -b 115200
+
+pio run -e esp32dev_bench_mss -t upload
+pio device monitor -b 115200
+
+pio run -e esp32dev_bench_sphincs -t upload
+pio device monitor -b 115200
+
 pio run -t upload
 pio device monitor -b 115200
 

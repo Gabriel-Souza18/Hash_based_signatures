@@ -6,7 +6,10 @@ from datetime import datetime
 # Configurações do Broker MQTT
 BROKER = "localhost"
 PORT = 1883
-TOPICS = [("estat/#", 0)]
+TOPICS = [("estat/#", 0), ("ina226/log", 0)]
+INA226_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "INA226")
+ina226_file = None
+ina226_path = None
 
 pc_metrics = None   # Armazenamento temporário para as métricas do PC
 esp_metrics = None  # Armazenamento temporário para as métricas da ESP32
@@ -46,7 +49,46 @@ def on_connect(client, userdata, flags, rc):
         print(f"[LOGGER] Erro ao conectar ao broker. Código: {rc}")
 
 def on_message(client, userdata, msg):
-    global pc_metrics, esp_metrics
+    global pc_metrics, esp_metrics, ina226_file, ina226_path
+
+    if msg.topic == "ina226/log":
+        payload = msg.payload.decode("utf-8", errors="replace")
+
+        if payload.startswith("START|"):
+            nome = os.path.basename(payload[6:].strip())
+            if not nome or nome in (".", "..") or not nome.endswith(".txt"):
+                print(f"[LOGGER] Nome de arquivo INA226 invalido: {nome!r}")
+                return
+
+            if ina226_file:
+                ina226_file.close()
+            os.makedirs(INA226_DIR, exist_ok=True)
+            ina226_path = os.path.join(INA226_DIR, nome)
+            ina226_file = open(ina226_path, "w", encoding="utf-8")
+            print(f"[LOGGER] Recebido START. Salvando INA226 em: {ina226_path}")
+            return
+
+        if payload.startswith("DATA|"):
+            if ina226_file:
+                ina226_file.write(payload[5:] + "\n")
+                ina226_file.flush()
+            else:
+                print("[LOGGER] DATA INA226 recebido sem arquivo aberto.")
+            return
+
+        if payload.startswith("END|"):
+            if ina226_file:
+                ina226_file.flush()
+                ina226_file.close()
+                print(f"[LOGGER] Arquivo INA226 salvo em: {ina226_path}")
+                ina226_file = None
+                ina226_path = None
+            else:
+                print("[LOGGER] END INA226 recebido sem arquivo aberto.")
+            return
+
+        print(f"[LOGGER] Mensagem INA226 desconhecida: {payload!r}")
+        return
     
     try:
         data = json.loads(msg.payload.decode())
