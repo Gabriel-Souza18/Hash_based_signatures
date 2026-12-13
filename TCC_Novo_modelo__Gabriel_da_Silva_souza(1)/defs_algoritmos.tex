@@ -1,0 +1,384 @@
+\newcommand{\LOTS}{%
+\begin{algorithm}[H]
+\caption{Geração de Chaves - Lamport OTS}
+\label{alg:lots_keygen}
+\begin{algorithmic}[1]
+\Procedure{LOTS\_KeyGen}{}
+    \For{$i \leftarrow 1$ \textbf{to} $256$}
+        \State $sk_{i,0} \leftarrow \text{gerar\_valor\_aleatorio}()$
+        \State $sk_{i,1} \leftarrow \text{gerar\_valor\_aleatorio}()$
+        \State $pk_{i,0} \leftarrow H(sk_{i,0})$ \Comment{$H$ é a função de hash SHA-256}
+        \State $pk_{i,1} \leftarrow H(sk_{i,1})$
+    \EndFor
+    \State \textbf{return} $(SK, PK)$
+\EndProcedure
+\end{algorithmic}
+\end{algorithm}
+
+\begin{algorithm}[H]
+\caption{Assinatura - Lamport OTS}
+\label{alg:lots_sign}
+\begin{algorithmic}[1]
+\Procedure{LOTS\_Sign}{$M, SK$}
+    \State $(d_1, d_2, \dots, d_{256}) \leftarrow H(M)$ \Comment{Mensagem mapeada para 256 bits}
+    \State
+    \For{$i \leftarrow 1$ \textbf{to} $256$}
+        \If{$d_i == 1$}
+            \State $s_i \leftarrow sk_{i,1}$
+        \Else
+            \State $s_i \leftarrow sk_{i,0}$
+        \EndIf
+    \EndFor
+    \State \textbf{return} $\sigma = (s_1, s_2, \dots, s_{256})$
+\EndProcedure
+\end{algorithmic}
+\end{algorithm}
+
+\begin{algorithm}[H]
+\caption{Verificação - Lamport OTS}
+\label{alg:lots_verify}
+\begin{algorithmic}[1]
+\Procedure{LOTS\_Verify}{$M, PK, \sigma$}
+    \State $(d_1, d_2, \dots, d_{256}) \leftarrow H(M)$
+    \State
+    \For{$i \leftarrow 1$ \textbf{to} $256$}
+        \If{$d_i == 1$ \textbf{and} ${H}(s_i) \neq pk_{i,1}$}
+            \State \textbf{return} \textbf{false}
+        \EndIf
+        \If{$d_i == 0$ \textbf{and} $H(s_i) \neq pk_{i,0}$}
+            \State \textbf{return} \textbf{false}
+        \EndIf
+    \EndFor
+    \State \textbf{return} \textbf{true}
+\EndProcedure
+\end{algorithmic}
+\end{algorithm}
+}
+\newcommand{\WOTSmais}{%
+\begin{algorithm}[H]
+\caption{Geração de Chaves --- WOTS+}
+\label{alg:wots_keygen}
+\begin{algorithmic}[1]
+\Procedure{WOTS\_KeyGen}{$PK\_seed, SK\_seed$}
+    \State $SK \leftarrow \text{matriz } L \times 32\text{ bytes}$
+    \State $PK \leftarrow \text{matriz } L \times 32\text{ bytes}$
+    \For{$i \leftarrow 0$ \textbf{to} $L - 1$}
+        \State $ADRS \leftarrow \text{set\_adrs\_prf}(i)$
+        \State $SK[i] \leftarrow \text{PRF}(PK\_seed, SK\_seed, ADRS)$
+        \State $ADRS \leftarrow \text{set\_adrs\_hash}(i)$
+        \State $masks \leftarrow \text{DerivarMáscaras}(i, PK\_seed, SK\_seed)$
+        \State $PK[i] \leftarrow \text{Chain}(SK[i], w-1, ADRS, 0, masks)$
+    \EndFor
+    \State \textbf{return} $(SK, PK)$
+\EndProcedure
+\end{algorithmic}
+\end{algorithm}
+
+\begin{algorithm}[H]
+\caption{Assinatura --- WOTS+}
+\label{alg:wots_sign}
+\begin{algorithmic}[1]
+\Procedure{WOTS\_Sign}{$M, SK, PK\_seed, SK\_seed$}
+    \State $msgHash \leftarrow \text{SHA256}(M)$
+    \State $b \leftarrow \text{MapearBaseW}(msgHash) \parallel \text{Checksum}(msgHash)$ \Comment{$L = 67$ elementos}
+    \State $\sigma \leftarrow \text{matriz } L \times 32\text{ bytes}$
+    \For{$i \leftarrow 0$ \textbf{to} $L - 1$}
+        \State $ADRS \leftarrow \text{set\_adrs\_hash}(i)$
+        \State $masks \leftarrow \text{DerivarMáscaras}(i, PK\_seed, SK\_seed)$
+        \State $\sigma[i] \leftarrow \text{Chain}(SK[i], b[i], ADRS, 0, masks)$
+    \EndFor
+    \State \textbf{return} $\sigma$
+\EndProcedure
+\end{algorithmic}
+\end{algorithm}
+
+\begin{algorithm}[H]
+\caption{Verificação --- WOTS+}
+\label{alg:wots_verify}
+\begin{algorithmic}[1]
+\Procedure{WOTS\_Verify}{$M, \sigma, PK, PK\_seed, SK\_seed$}
+    \State $msgHash \leftarrow \text{SHA256}(M)$
+    \State $b \leftarrow \text{MapearBaseW}(msgHash) \parallel \text{Checksum}(msgHash)$
+    \For{$i \leftarrow 0$ \textbf{to} $L - 1$}
+        \State $ADRS \leftarrow \text{set\_adrs\_hash}(i)$
+        \State $masks \leftarrow \text{DerivarMáscaras}(i, PK\_seed, SK\_seed)$
+        \State $computed\_PK \leftarrow \text{Chain}(\sigma[i], w - 1 - b[i], ADRS, b[i], masks)$
+        \If{$computed\_PK \neq PK[i]$}
+            \State \textbf{return} \textbf{false}
+        \EndIf
+    \EndFor
+    \State \textbf{return} \textbf{true}
+\EndProcedure
+\end{algorithmic}
+\end{algorithm}
+}
+
+\newcommand{\mss}{%
+\begin{algorithm}[H]
+\caption{Geração de Chaves --- MSS}
+\label{alg:mss_keygen}
+\begin{algorithmic}[1]
+\Procedure{MSS\_KeyGen}{$H, PK\_seed, SK\_seed$}
+    \State $N_{folhas} \leftarrow 2^H$
+    \State $folhas \leftarrow \text{vetor de tamanho } N_{folhas}$
+    \For{$i \leftarrow 0$ \textbf{to} $N_{folhas} - 1$}
+        \State $SK\_seed_i \leftarrow SK\_seed \oplus i$ \Comment{Sementes por folha}
+        \State $PK\_seed_i \dots \leftarrow PK\_seed \oplus i$
+        \State $(SK_i, PK_i) \leftarrow \text{WOTS\_KeyGen}(PK\_seed_i, SK\_seed_i)$
+        \State $folhas[i].hash \leftarrow \text{SHA256}(PK_i[0] \parallel PK_i[1] \parallel \dots \parallel PK_i[L-1])$
+    \EndFor
+    \State $raiz \leftarrow \text{ConstruirÁrvoreMerkle}(folhas)$ \Comment{Nós combinados via $\text{SHA256}(esq \parallel dir)$}
+    \State \textbf{return} $(folhas, raiz.hash)$
+\EndProcedure
+\end{algorithmic}
+\end{algorithm}
+
+\begin{algorithm}[H]
+\caption{Assinatura --- MSS}
+\label{alg:mss_sign}
+\begin{algorithmic}[1]
+\Procedure{MSS\_Sign}{$M, idx, folhas, raiz$}
+    \State $folha \leftarrow folhas[idx]$
+    \State $wots\_sig \leftarrow \text{WOTS\_Sign}(M, folha.SK, \dots)$
+    \State $caminho, direcoes \leftarrow \text{ColetarCaminhoAutenticacao}(raiz, folha.hash)$
+    \State \textbf{return} $(wots\_sig, folha.hash, caminho, direcoes)$
+\EndProcedure
+\end{algorithmic}
+\end{algorithm}
+
+\begin{algorithm}[H]
+\caption{Verificação --- MSS}
+\label{alg:mss_verify}
+\begin{algorithmic}[1]
+\Procedure{MSS\_Verify}{$M, wots\_sig, hashFolha, caminho, direcoes, PK_{geral}, PK_{WOTS}$}
+    \State $wots\_valido \leftarrow \text{WOTS\_Verify}(M, wots\_sig, PK_{WOTS}, \dots)$
+    \If{\textbf{not} $wots\_valido$}
+        \State \textbf{return} \textbf{false}
+    \EndIf
+    \State $hashAtual \leftarrow hashFolha$
+    \For{$i \leftarrow 0$ \textbf{to} $\text{comprimento}(caminho) - 1$}
+        \If{$direcoes[i] == 0$}
+            \State $hashAtual \leftarrow \text{SHA256}(hashAtual \parallel caminho[i])$
+        \Else
+            \State $hashAtual \leftarrow \text{SHA256}(caminho[i] \parallel hashAtual)$
+        \EndIf
+    \EndFor
+    \State \textbf{return} $(hashAtual == PK_{geral})$
+\EndProcedure
+\end{algorithmic}
+\end{algorithm}
+}
+
+\newcommand{\HORS}{%
+\begin{algorithm}[H]
+\caption{Assinatura --- HORS}
+\label{alg:hors_sign}
+\begin{algorithmic}[1]
+\Procedure{HORS\_Sign}{$M, SKeys, t, k$}
+    \State $hash\_msg \leftarrow \text{SHA256}(M)$
+    \State $indices \leftarrow \text{SelecionarIndices}(hash\_msg, k, \log_2(t))$
+    \State $\sigma \leftarrow \text{vetor de tamanho } k$
+    \For{$i \leftarrow 0$ \textbf{to} $k - 1$}
+        \State $\sigma[i] \leftarrow SKeys[indices[i]]$
+    \EndFor
+    \State \textbf{return} $\sigma$
+\EndProcedure
+\end{algorithmic}
+\end{algorithm}
+
+\begin{algorithm}[H]
+\caption{Verificação --- HORS}
+\label{alg:hors_verify}
+\begin{algorithmic}[1]
+\Procedure{HORS\_Verify}{$M, \sigma, PKeys, t, k$}
+    \State $hash\_msg \leftarrow \text{SHA256}(M)$
+    \State $indices \leftarrow \text{SelecionarIndices}(hash\_msg, k, \log_2(t))$
+    \For{$i \leftarrow 0$ \textbf{to} $k - 1$}
+        \State $computed \leftarrow \text{SHA256}(\sigma[i])$
+        \If{$computed \neq PKeys[indices[i]]$}
+            \State \textbf{return} \textbf{false}
+        \EndIf
+    \EndFor
+    \State \textbf{return} \textbf{true}
+\EndProcedure
+\end{algorithmic}
+\end{algorithm}
+
+\begin{algorithm}[H]
+\caption{Seleção de Índices --- HORS / HORST}
+\label{alg:hors_indices}
+\begin{algorithmic}[1]
+\Procedure{SelecionarIndices}{$hash\_msg, k, bits\_por\_idx$}
+    \State $indices \leftarrow \text{vetor de tamanho } k$
+    \State $bit\_pos \leftarrow 0$
+    \For{$i \leftarrow 0$ \textbf{to} $k - 1$}
+        \State $index \leftarrow 0$
+        \For{$j \leftarrow 0$ \textbf{to} $bits\_por\_idx - 1$}
+            \State $byte\_idx \leftarrow \lfloor bit\_pos / 8 \rfloor$
+            \State $bit\_idx \leftarrow 7 - (bit\_pos \bmod 8)$
+            \State $bit \leftarrow (hash\_msg[byte\_idx] \gg bit\_idx) \land 1$
+            \State $index \leftarrow (index \ll 1) \lor bit$
+            \State $bit\_pos \leftarrow bit\_pos + 1$
+        \EndFor
+        \State $indices[i] \leftarrow index$
+    \EndFor
+    \State \textbf{return} $indices$
+\EndProcedure
+\end{algorithmic}
+\end{algorithm}
+}
+
+\newcommand{\HORST}{%
+\begin{algorithm}[H]
+\caption{Geração de Chaves --- HORST}
+\label{alg:horst_keygen}
+\begin{algorithmic}[1]
+\Procedure{HORST\_KeyGen}{$t$}
+    \State $SKeys \leftarrow \text{matriz } t \times 32\text{ bytes}$
+    \State $folhas \leftarrow \text{matriz } t \times 32\text{ bytes}$
+    \For{$i \leftarrow 0$ \textbf{to} $t - 1$}
+        \State $SKeys[i] \leftarrow \text{randombytes}(32)$
+        \State $folhas[i] \leftarrow \text{SHA256}(SKeys[i])$
+    \EndFor
+    \State $raiz \leftarrow \text{ConstruirÁrvore}(folhas)$ \Comment{Árvore binária completa}
+    \State \textbf{return} $(SKeys, raiz.hash)$
+\EndProcedure
+\end{algorithmic}
+\end{algorithm}
+
+\begin{algorithm}[H]
+\caption{Assinatura --- HORST}
+\label{alg:horst_sign}
+\begin{algorithmic}[1]
+\Procedure{HORST\_Sign}{$M, SKeys, raiz, t, k$}
+    \State $hash\_msg \leftarrow \text{SHA256}(M)$
+    \State $indices \leftarrow \text{SelecionarIndices}(hash\_msg, k, \log_2(t))$
+    \State $sig \leftarrow \text{vetor de tamanho } k$
+    \For{$i \leftarrow 0$ \textbf{to} $k - 1$}
+        \State $idx \leftarrow indices[i]$
+        \State $sig[i].sk \leftarrow SKeys[idx]$
+        \State $sig[i].path \leftarrow \text{ObterCaminhoAutenticaçãoHorst}(raiz, idx)$
+    \EndFor
+    \State \textbf{return} $sig$
+\EndProcedure
+\end{algorithmic}
+\end{algorithm}
+
+\begin{algorithm}[H]
+\caption{Verificação --- HORST}
+\label{alg:horst_verify}
+\begin{algorithmic}[1]
+\Procedure{HORST\_Verify}{$M, sig, PK_{geral}, t, k$}
+    \State $hash\_msg \leftarrow \text{SHA256}(M)$
+    \State $indices \leftarrow \text{SelecionarIndices}(hash\_msg, k, \log_2(t))$
+    \For{$i \leftarrow 0$ \textbf{to} $k - 1$}
+        \State $idx \leftarrow indices[i]$
+        \State $hash\_atual \leftarrow \text{SHA256}(sig[i].sk)$
+        \State $path \leftarrow sig[i].path$
+        \For{$j \leftarrow 0$ \textbf{to} $\log_2(t) - 1$}
+            \If{$idx \bmod 2 == 0$}
+                \State $hash\_atual \leftarrow \text{SHA256}(hash\_atual \parallel path[j])$
+            \Else
+                \State $hash\_atual \leftarrow \text{SHA256}(path[j] \parallel hash\_atual)$
+            \EndIf
+            \State $idx \leftarrow \lfloor idx / 2 \rfloor$
+        \EndFor
+        \If{$hash\_atual \neq PK_{geral}$}
+            \State \textbf{return} \textbf{false}
+        \EndIf
+    \EndFor
+    \State \textbf{return} \textbf{true}
+\EndProcedure
+\end{algorithmic}
+\end{algorithm}
+}
+
+\newcommand{\SPHINCS}{%                                                    
+    \begin{algorithm}[H]                                                       
+    \caption{Geração de Chaves --- SPHINCS}                                    
+    \label{alg:sphincs_keygen}                                                 
+    \begin{algorithmic}[1]                                                     
+    \Procedure{SPHINCS\_KeyGen}{}                                              
+        \State $SK\_seed \leftarrow \text{randombytes}(32)$                    
+        \State $SK\_prf \leftarrow \text{randombytes}(32)$                     
+        \State $PK\_seed \leftarrow \text{randombytes}(32)$                    
+        \State $PK\_root \leftarrow \text{XMSS\_Root}(SK\_seed, PK\_seed, D - 1,
+  0)$ \Comment{Construir hiper-árvore XMSS}                                    
+        \State $SK \leftarrow (SK\_seed, SK\_prf, PK\_seed)$                   
+        \State $PK \leftarrow (PK\_root, PK\_seed)$                            
+        \State \textbf{return} $(SK, PK)$                                      
+    \EndProcedure                                                              
+    \end{algorithmic}                                                          
+    \end{algorithm}                                                            
+                                                                               
+    \begin{algorithm}[H]                                                   
+    \caption{Assinatura --- SPHINCS}                                           
+    \label{alg:sphincs_sign}                                                   
+    \begin{algorithmic}[1]                                                     
+    \Procedure{SPHINCS\_Sign}{$M, SK$}                                         
+        \State $R_{full} \leftarrow \text{SHA512}(SK.SK\_prf \parallel M)$     
+        \State $R_1 \leftarrow R_{full}[0 \dots 31]$ \Comment{Randomizador R1} 
+        \State $R_2 \leftarrow R_{full}[32 \dots 63]$                          
+        \State $D \leftarrow \text{SHA256}(R_1 \parallel M)$ \Comment{Digest da
+  mensagem}                                                                    
+        \State $idx \leftarrow \text{Chop}(R_2, 60\text{ bits})$               
+        \State $tree \leftarrow idx \gg 5$                                     
+        \State $leaf \leftarrow idx \land \text{0x1F}$                         
+        \State $adrs \leftarrow \text{adrs\_for\_wots\_prf}(D, tree, leaf)$    
+        \State $horst\_seed \leftarrow \text{PRF}(SK.PK\_seed, SK.SK\_seed,    
+  adrs)$                                                                       
+        \State $horst\_skeys \leftarrow \text{ExpandirSemente}(horst\_seed)$   
+        \State $horst\_tree \leftarrow                                         
+  \text{ConstruirÁrvoreHorst}(horst\_skeys)$                                   
+        \State $pk\_horst \leftarrow \text{obterRaiz}(horst\_tree)$            
+        \State $horst\_sig \leftarrow \text{HORST\_Sign}(D, horst\_skeys,      
+  horst\_tree)$                                                                
+        \State $current\_msg \leftarrow pk\_horst$                             
+        \State $xmss\_sigs \leftarrow \text{vetor de tamanho } D$              
+        \For{$j \leftarrow 0$ \textbf{to} $D - 1$}                             
+            \State $xmss\_tree \leftarrow idx \gg ((j+1) \times 5)$            
+            \State $xmss\_leaf \leftarrow (idx \gg (j \times 5)) \land         
+  \text{0x1F}$                                                                 
+            \State $xmss\_sigs[j] \leftarrow \text{XMSS\_Sign}(current\_msg, SK,
+  j, xmss\_tree, xmss\_leaf)$                                                  
+            \If{$j < D - 1$}                                                   
+                \State $current\_msg \leftarrow                                
+  \text{XMSS\_ReconstruirRaiz}(current\_msg, xmss\_sigs[j], SK, \dots)$        
+            \EndIf                                                             
+        \EndFor                                                                
+        \State \textbf{return} $\sigma = (idx, R_1, horst\_sig, xmss\_sigs)$   
+    \EndProcedure                                                              
+    \end{algorithmic}                                                          
+    \end{algorithm}                                                            
+                                                                               
+    \begin{algorithm}[!ht]                                                       
+    \caption{Verificação --- SPHINCS}                                          
+    \label{alg:sphincs_verify}                                                 
+    \begin{algorithmic}[1]                                                     
+    \Procedure{SPHINCS\_Verify}{$M, \sigma, PK$}                               
+        \State $(idx, R_1, horst\_sig, xmss\_sigs) \leftarrow \sigma$          
+        \State $D \leftarrow \text{SHA256}(R_1 \parallel M)$                   
+        \State $pk\_horst \leftarrow \text{HORST\_ReconstruirRaiz}(D,          
+  horst\_sig)$                                                                 
+        \If{$pk\_horst == \text{NULL}$} \Comment{Falha na verificação interna  
+  do HORST}                                                                    
+            \State \textbf{return} \textbf{false}                              
+        \EndIf                                                                 
+        \State $current\_msg \leftarrow pk\_horst$                             
+        \For{$j \leftarrow 0$ \textbf{to} $D - 1$}                             
+            \State $xmss\_tree \leftarrow idx \gg ((j+1) \times 5)$            
+            \State $xmss\_leaf \leftarrow (idx \gg (j \times 5)) \land         
+  \text{0x1F}$                                                                 
+            \State $current\_msg \leftarrow                                    
+  \text{XMSS\_ReconstruirRaiz}(current\_msg, xmss\_sigs[j], PK.PK\_seed,       
+  \dots)$                                                                      
+        \EndFor                                                                
+        \If{$current\_msg == PK.PK\_root$}                                     
+            \State \textbf{return} \textbf{true}                               
+        \Else                                                                  
+            \State \textbf{return} \textbf{false}                              
+        \EndIf                                                                 
+    \EndProcedure                                                              
+    \end{algorithmic}                                                          
+    \end{algorithm}                                                            
+    }                   

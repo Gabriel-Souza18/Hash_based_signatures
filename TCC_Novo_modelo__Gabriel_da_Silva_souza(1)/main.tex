@@ -1,0 +1,143 @@
+%% =========================================================================
+%% ufsj-abnTeX2 v-1.3 (2026/10/19): Modelo de Trabalho de Conclusão de
+%% Curso do Bacharelado em Ciência da Computação da UFSJ, baseado no abnTeX2.
+%% Copyright 2024-2026 Daniel Madeira -- LPPL 1.3c (ver README.md)
+%%
+%% COMO USAR ESTE ARQUIVO
+%%  - Preencha apenas os campos dos blocos numerados de 1 a 5, marcados com
+%%    >>> PREENCHER <<<. Os blocos marcados com (OPCIONAL) podem ser
+%%    apagados ou comentados com %.
+%%  - Escreva o texto do trabalho nos arquivos capitulo*.tex (bloco 6).
+%%  - NÃO altere a formatação: ela é definida pela classe ufsj-abntex2.cls,
+%%    conforme a IN do curso (https://ccomp.ufsj.edu.br/documentos).
+%%  - Campos obrigatórios não preenchidos aparecem em vermelho no PDF e
+%%    geram avisos "Campo obrigatorio nao preenchido" no log.
+%%  - Capa, folha de rosto, folha de aprovação, listas e sumário são
+%%    gerados automaticamente. As listas de ilustrações, quadros, tabelas e
+%%    algoritmos só aparecem se o trabalho tiver esses elementos.
+%% =========================================================================
+
+\documentclass{ufsj-abntex2}
+\usepackage{algpseudocode}
+\input{defs_algoritmos}
+% Se precisar de algum pacote extra, carregue-o aqui com \usepackage.
+
+% =========================================================================
+% 1. DADOS DO TRABALHO                                    >>> PREENCHER <<<
+% =========================================================================
+\titulo{Assinaturas digitais baseadas em hash, aplicadas em dispositivos IoT}
+\autor{Gabriel da Silva Souza}
+\data{2026}                 % ex.: 2026
+\datadefesa{DIA de MÊS de ANO}       % ex.: 15 de julho de 2026
+
+% =========================================================================
+% 2. BANCA EXAMINADORA                                    >>> PREENCHER <<<
+%    Formato: {Nome completo}{Instituição}
+% =========================================================================
+\orientador{Charles Figueredo de Barros}{UFSJ}
+%\coorientador{NOME DO COORIENTADOR}{UFSJ}   % (OPCIONAL) apague se não houver
+\avaliador{NOME DO AVALIADOR}{UFSJ}         % repita a linha para cada membro
+\avaliador{NOME DO OUTRO AVALIADOR}{UFSJ}
+
+% =========================================================================
+% 3. REFERÊNCIAS                                          >>> PREENCHER <<<
+%    Cadastre suas referências no arquivo abaixo (formato BibLaTeX).
+% =========================================================================
+\addbibresource{bibliografia.bib}
+
+% =========================================================================
+% 4. RESUMO E ABSTRACT                                    >>> PREENCHER <<<
+%    Formato: {texto}{palavras-chave separadas por ponto}
+% =========================================================================
+\textoresumo{%
+ A expansão da Internet das Coisas (IoT) tem levado à adoção de dispositivos de baixo poder computacional em diversas áreas, como saúde, agronomia, industria, etc. Garantir a autenticidade e integridade da comunicação e essencial, grande parte desses sistemas ainda utiliza assinaturas digitais baseadas em RSA ou ECDSA, cuja segurança depende de problemas matemáticos que podem ser resolvidos em tempo polinomial por computadores quânticos, conforme demonstrado pelo algoritmo de Shor\cite{shor:1994}. Diante desse risco, este trabalho tem como objetivo medir e comparar o comportamento de esquemas de assinatura digital baseados em funções hash (Lamport, WOTS+, MSS, HORS, HORST e SPHINCS) em hardware de IoT, comparando os resultados aos obtidos em computadores convencionais. Os esquemas serão implementados e testados em um computador de uso geral e em um microcontrolador ESP32, comunicando-se via protocolo MQTT em três cenários (PC assina/ESP32 verifica, ESP32 assina/PC verifica e ESP32 assina/ESP32 verifica), medindo-se tempo de geração de chaves, assinatura e verificação, tamanho das assinaturas, consumo de RAM e energia, e vazão de dados. Espera-se que o ranking de desempenho observado no PC se mantenha no ESP32, com o SPHINCS apresentando o maior consumo de recursos e o WOTS+ o melhor custo-benefício, permitindo identificar quais esquemas são mais adequados a cada cenário de uso restrito.
+}{\LaTeX. Criptografia pós-quântica. Assinaturas digitais baseadas em hash. Internet das Coisas. ESP32.}
+
+\textoabstract{%
+The expansion of the Internet of Things (IoT) has led to the adoption of low-power computing devices in various fields, such as healthcare, agronomy, industry, among others. Ensuring the authenticity and integrity of communication is essential; a large portion of these systems still use digital signatures based on RSA or ECDSA, whose security depends on mathematical problems that can be solved in polynomial time by quantum computers, as demonstrated by Shor's algorithm \cite{shor:1994}. This work aims to measure and compare the behavior of hash-based digital signature schemes (Lamport, WOTS+, MSS, HORS, HORST, and SPHINCS) on IoT hardware, comparing the results to those obtained on conventional computers. The schemes will be implemented and tested on a general-purpose computer and on an ESP32 microcontroller, communicating via the MQTT protocol across three scenarios (PC signs/ESP32 verifies, ESP32 signs/PC verifies, and ESP32 signs/ESP32 verifies), measuring key generation, signing, and verification time, signature size, RAM and energy consumption, and data throughput. The performance ranking observed on the PC is expected to hold on the ESP32, with SPHINCS presenting the highest resource consumption and WOTS+ the best cost-benefit ratio, allowing the identification of which schemes are best suited to each constrained-use scenario.
+}{\LaTeX.  Post-quantum cryptography. Hash-based digital signatures. Internet of Things. ESP32.}
+
+% =========================================================================
+% 5. ELEMENTOS OPCIONAIS                                         (OPCIONAL)
+%    Apague ou comente (%) os que não quiser usar.
+% =========================================================================
+\textodedicatoria{%
+ Dedico este trabalho à minha mãe, meu pai e meu cachorro\dots
+}
+
+\textoagradecimentos{%
+ Agradeço ao café por me manter acordado durante as longas noites de estudo.
+ Também sou grato à internet, por fornecer respostas rápidas para dúvidas
+ inesperadas. Por fim, agradeço às playlists de música instrumental, que
+ ajudaram a manter o foco e a inspiração ao longo deste trabalho.
+}
+
+% Formato: {texto}{autor}
+%  \textoepigrafe{%
+%   Uma mente que se abre a uma nova ideia nunca mais volta ao tamanho original.
+%   }{Albert Einstein}
+
+% Lista de abreviaturas e siglas. Formato: \sigla{SIGLA}{significado}
+\sigla{ADRS}{Address}
+\sigla{DSA}{Digital Signature Algorithm}
+\sigla{ECDSA}{Elliptic Curve Digital Signature Algorithm}
+\sigla{FIPS}{Federal Information Processing Standards}
+\sigla{FORS}{Forest of Random Subsets}
+\sigla{HBS}{Hash-Based Signature}
+\sigla{HORS}{Hash to Obtain Random Subset}
+\sigla{HORST}{HORS with Trees}
+\sigla{HTTP}{Hypertext Transfer Protocol}
+\sigla{IoT}{Internet of Things}
+\sigla{LOTS}{Lamport One Time Signature}
+\sigla{MQTT}{Message Queuing Telemetry Transport}
+\sigla{MSS}{Merkle Signature Scheme}
+\sigla{NIST}{National Institute of Standards and Technology}
+\sigla{PK}{Public Key}
+\sigla{PQC}{Post-Quantum Cryptography}
+\sigla{PRF}{Pseudo-Random Function}
+\sigla{RAM}{Random Access Memory}
+\sigla{RSA}{Rivest--Shamir--Adleman}
+\sigla{SHA}{Secure Hash Algorithm}
+\sigla{SK}{Secret Key}
+\sigla{SLH-DSA}{Stateless Hash-Based Digital Signature Standard}
+\sigla{UFSJ}{Universidade Federal de São João del-Rei}
+\sigla{WOTS}{Winternitz One Time Signature}
+\sigla{WOTS+}{Winternitz One Time Signature Plus}
+\sigla{XMSS}{eXtended Merkle Signature Scheme}
+
+% Lista de símbolos. Formato: \simbolo{$símbolo$}{significado}
+\simbolo{$\Gamma$}{Letra grega Gama}
+\simbolo{$\Lambda$}{Lambda}
+\simbolo{$\zeta$}{Letra grega minúscula zeta}
+\simbolo{$\in$}{Pertence}
+
+% =========================================================================
+% A PARTIR DAQUI, ALTERE APENAS A LISTA DE CAPÍTULOS E O BLOCO 7
+% =========================================================================
+\begin{document}
+
+% Capa, folha de rosto, folha de aprovação, dedicatória, agradecimentos,
+% epígrafe, resumos, listas e sumário (gerados automaticamente)
+\elementospretextuais
+
+% =========================================================================
+% 6. CAPÍTULOS                                            >>> PREENCHER <<<
+%    Um arquivo .tex por capítulo; acrescente ou remova linhas conforme
+%    necessário.
+% =========================================================================
+\include{capitulo1}
+\include{capitulo2}
+\include{capitulo3}
+\include{capitulo4}
+
+% Referências (geradas automaticamente a partir do bloco 3)
+\elementospostextuais
+
+% =========================================================================
+% 7. APÊNDICES E ANEXOS                                          (OPCIONAL)
+%    Comente (%) a linha correspondente se não houver.
+% =========================================================================
+\include{apendices}
+\include{anexos}
+
+\end{document}

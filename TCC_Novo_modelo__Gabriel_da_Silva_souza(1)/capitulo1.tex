@@ -1,0 +1,51 @@
+% ----------------------------------------------------------
+% Introdução
+% ----------------------------------------------------------
+\chapter[Introdução]{Introdução}
+\label{cap:introducao}
+Com a expansão da Internet das Coisas (IoT), cada vez mais dispositivos com baixo poder computacional, se comparados com computadores convencionais, estão sendo usados em diversas áreas, como saúde, redes elétricas inteligentes, monitoramento, agricultura e controles industriais \cite{alfuqaha2015iot}.
+Nesses cenários, um comando forjado ou uma atualização de firmware não autenticada podem produzir desde prejuízos financeiros até danos físicos a pessoas \cite{abdullah2018}.
+Para prevenir esse tipo de ocorrência, a autenticidade e integridade devem ser garantidas; hoje uma boa parte desses sistemas utilizam assinaturas digitais baseadas em RSA ou em curvas elípticas (ECDSA), métodos baseados na complexidade de fatoração de números grandes, ou de calcular logaritmos discretos, problemas que pareciam não possuir soluções eficientes.
+
+Em 1994, Peter Shor \cite{shor:1994} demonstrou que um computador quântico com o número de qubits suficientes poderia resolver esses problemas em tempo polinomial. 
+Embora os maiores computadores quânticos ainda estejam longe de conseguir executar o algoritmo de Shor de maneira que colocaria em risco a segurança do RSA e do ECDSA, as previsões se mostram alarmantes.
+
+
+\section{Justificativa}
+Correndo o risco de os principais sistemas de assinatura digital ficarem obsoletos, o \textit{National Institute of Standards and Technology} (NIST), em 2015, iniciou um processo de padronização dos algoritmos resistentes a ataques quânticos, denominando-a Criptografia Pós-Quântica (PQC) \cite{NITS2015}.
+
+Dentre os candidatos, assinaturas baseadas em hash (Hash Based Signature - HBS) oferecem uma propriedade interessante: sua segurança depende exclusivamente da resistência a colisões e unidirecionalidade de funções Hash, problema que continua inviável mesmo com um computador quântico.
+
+O avanço desses esquemas demonstra uma busca pelo melhor ajuste entre tamanho das chaves e da assinatura, número de assinaturas possíveis e segurança.
+No Survey de Srivastava, Baksi e Debnath~\cite{srivastava2023} os esquemas são apresentados de forma sequencial e detalhada, mostrando como cada esquema propõe uma melhoria no esquema anterior.
+Em 1979, Lamport \cite{lamport} propõs o primeiro esquema de assinatura digital baseado em hash, um esquema de uso unico, chamado \textit{Lamport One Time Signature} (LOTS), porém com chaves e assinaturas grandes. 
+Winternitz, com o \textit{Winternitz One Time Signature} (WOTS), conseguiu reduzir o tamanho das chaves e assinaturas aplicando uma cadeia de hash, uma variação do WOTS, chamada WOTS+, foi padronizado pela FIPS205 \cite{FIPS205} a qual utiliza \textit{bitmasks} e uma função pseudoaleatória para endereçamento. Merkle \cite{merkle1989certified} apresentou o Merkle Signature Scheme (MSS), uma árvore que combina instâncias de esquemas OTS como folhas viabilizando assinaturas com somente uma chave pública, porém é necessário armazenar um contador de estados, para evitar a reutilização de folhas.
+O esquema Hash to Obtain Random Subset (HORS) \cite{reyzin2002better} introduziu a ideia de \textit{few-time}: com um mesmo par de chaves várias mensagens poderiam ser assinadas. No entanto, cada assinatura diminui a segurança, pois revela parte da chave secreta. 
+Com o HORST, uma árvore de diversas instâncias de HORS, ampliando a quantidade de assinaturas seguras, o assinante revela apenas os nós intermediários e a raiz da árvore que comprovam a autenticidade desses elementos, esse foi o esquema escolhido para compor o SPHINCS um verdadeiro esquema \textit{Stateless} no qual quem assina não precisa guardar nenhum estado de chaves já utilizadas.
+ \begin{figure}[h!]
+        \centering
+        \includegraphics[width=0.90\linewidth]{figuras/LinhaDotempo.png}
+        \caption{Linha do tempo HBS}
+        \label{fig:placeholder}
+\end{figure}
+
+
+Neste trabalho optamos por concentrar o estudo em esquemas  clássicos, Lamport, WOTS+, MSS, HORS, HORST e SPHINCS.
+Esta escolha foi realizada pensando em mostrar desde os esquemas \textit{One Time Signature} mais simples até o primeiro esquema \textit{statéless}, analisando como cada variação afeta desempenho e consumo de recursos.
+
+Testes anteriores realizados em computadores de uso geral forneceram uma visão inicial dos custos de cada algoritmo. Porém uma implementação real de criptografia pós-quântica enfrenta mais um obstáculo quando seu alvo é um dispositivo IoT, com baixo poder computacional.
+Esses equipamentos possuem diversas limitações de processamento, memória RAM, energia, e armazenamento \cite{alfuqaha2015iot}.
+As HBS são ótimas candidatas nesses ambientes, porém o uso de memória de alguns esquemas podem ser maiores do que o ECDSA, dificultando seu uso, devido a baixa capacidade de armazenamento.
+\section{Objetivos}
+
+
+\begin{itemize}
+    \item Medir e comparar o comportamento dos Esquemas Em hardwares de IoT. utilizando as métricas tempo de geração de chaves, assinatura e verificação, o tamanho das assinaturas, o consumo de RAM, armazenamento e o número máximo de mensagens que cada esquema suporta.
+    \item Comparar com os resultados obtidos em um computador convencional.
+\end{itemize}
+
+Os objetivos secundários são:
+
+\begin{itemize}
+    \item Utilizar sistema de Comunicação MQTT.
+\end{itemize}
