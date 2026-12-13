@@ -224,10 +224,23 @@ bool gerarEEnviarAssinaturaLOTS() {
     return enviado;
 }
 
+static String idClienteMqtt(const char *prefixo) {
+    char id[48];
+    snprintf(id, sizeof(id), "%s_%012llX", prefixo,
+             (unsigned long long)ESP.getEfuseMac());
+    return String(id);
+}
+
 void reconectar() {
     while (!client.connected()) {
-        Serial.print("Tentando conectar ao broker MQTT...");
-        if (client.connect("ESP32_LOTS_Transmitter")) {
+        // Fecha qualquer socket antigo antes de abrir uma nova conexão.
+        client.disconnect();
+        espClient.stop();
+        delay(50);
+
+        String id = idClienteMqtt("ESP32_LOTS_TX");
+        Serial.printf("Tentando conectar ao broker MQTT como %s...", id.c_str());
+        if (client.connect(id.c_str())) {
             Serial.println(" conectado!");
             digitalWrite(LED_VERDE, HIGH);
             delay(500);

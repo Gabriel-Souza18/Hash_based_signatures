@@ -181,10 +181,24 @@ cleanup:
     return enviado;
 }
 
+static String idClienteMqtt(const char *prefixo) {
+    char id[48];
+    snprintf(id, sizeof(id), "%s_%012llX", prefixo,
+             (unsigned long long)ESP.getEfuseMac());
+    return String(id);
+}
+
 static void reconectar() {
     while (!client.connected()) {
-        Serial.printf("[MQTT] Conectando ao broker %s:%d...\n", broker, porta);
-        if (client.connect("ESP32_HORST_Transmitter")) {
+        // Fecha qualquer socket antigo antes de abrir uma nova conexão.
+        client.disconnect();
+        espClient.stop();
+        delay(50);
+
+        String id = idClienteMqtt("ESP32_HORST_TX");
+        Serial.printf("[MQTT] Conectando ao broker %s:%d como %s...\n",
+                      broker, porta, id.c_str());
+        if (client.connect(id.c_str())) {
             Serial.println("[MQTT] Conectado ao broker.");
         } else {
             Serial.printf("[MQTT] Falha na conexao, rc=%d. Tentando em 5s...\n",
@@ -227,9 +241,13 @@ void setup() {
         Serial.print(".");
     }
     Serial.println("\nWiFi conectado!");
+    WiFi.setSleep(false); // evita queda do socket durante as esperas do INA
 
     client.setServer(broker, porta);
-    client.setBufferSize(20000); // Suporta o pacote HORST (~9.3KB)
+    client.setKeepAlive(60);
+    if (!client.setBufferSize(20000)) {
+        Serial.println("[MQTT][AVISO] Falha ao alocar buffer MQTT de 20 KB.");
+    }
 }
 
 void loop() {
@@ -250,6 +268,12 @@ void loop() {
         digitalWrite(SINAL_INA, LOW);
         Serial.println("LEITOR_CORRENTE=FINALIZADO");
 
-        while (botaoPressionado()) { client.loop(); delay(10); }
+        // Evita checar um socket que o broker possa ter fechado: encerra de
+        // forma limpa e reconecta no próximo ciclo.
+        client.disconnect();
+        espClient.stop();
+        delay(100);
+
+        while (botaoPressionado()) { delay(10); }
     }
 }
