@@ -8,6 +8,7 @@
 *.stdout
 *.valgrind
 *.pdf
+*.aux
 
 readme.md
 testeHash
@@ -6578,3 +6579,4 @@ HORST/testeHORST
 Srivastava et al. - An Overview of Hash Based Signatures.pdf
 .aider*
 Form_GabrielSouza.doc
+TCC_Novo_modelo__Gabriel_da_Silva_souza(1)/anexos.aux

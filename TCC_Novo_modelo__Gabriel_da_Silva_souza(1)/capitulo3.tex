@@ -11,23 +11,18 @@ As métricas coletadas incluíram os tempos de geração das chaves secreta (SK)
 
 \section{Testes isolados na ESP32 }
 
-Para isolar o custo computacional dos algoritmos da latência de rede, realizamos também testes diretamente na ESP32, sem MQTT. Nesses testes, a ESP32 executa a geração de chaves, a assinatura e a verificação de forma local, e envia as métricas (tempo, número de hashes e uso de RAM) apenas pela porta serial. Esses resultados servem como linha de base para a comparação com o PC, enquanto os cenários com MQTT, descritos anteriormente, avaliam o comportamento em condições realistas de comunicação IoT.
+Para isolar o custo computacional dos algoritmos da latência de rede, realizamos também testes diretamente na ESP32, sem MQTT. Nesses testes, a ESP32 executa a geração de chaves, a assinatura e a verificação de forma local, e envia as métricas (tempo, número de hashes e uso de RAM) apenas pela porta serial. Esses resultados servem como linha de base para a comparação com o PC, enquanto os cenários com MQTT, descritos a seguir, avaliam o comportamento em condições realistas de comunicação IoT.
 
 \textbf{$(I)$ PC assina, ESP32 verifica.}
 Neste cenário o computador comum gera as chaves, assina uma mensagem, e publica o par de chave pública e mensagem, um ESP recebe a publicação e realiza a verificação, exemplo:
-Um servidor central envia um comando de atuação para uma válvula conectada a um ESP32. O PC gera o par de chaves (ou utiliza um já armazenado), assina a mensagem $abrir-válvula$ e publica no tópico MQTT $industria-valvula1-comando$ o par (mensagem, assinatura). O ESP32, subscrito ao mesmo tópico, recebe a publicação, verifica a assinatura utilizando a chave pública e, se válida, aciona a abertura da válvula. Esse cenário simula uma atualização de firmware ou comando crítico em que a integridade da ordem é essencial.
+Um servidor central envia um comando de atuação para uma válvula conectada a um ESP32. O PC gera o par de chaves (ou utiliza um já armazenado), assina a mensagem \texttt{abrir-válvula} e publica no tópico MQTT \texttt{industria-valvula1-comando} o par (mensagem, assinatura). O ESP32, subscrito ao mesmo tópico, recebe a publicação, verifica a assinatura utilizando a chave pública e, se válida, aciona a abertura da válvula. Esse cenário simula uma atualização de firmware ou comando crítico em que a integridade da ordem é essencial.
 
 \textbf{$(II)$ ESP32 assina, PC verifica.}
 Neste cenário o ESP gera as chaves, assina uma mensagem (simulando um dado), e publica o par de chave pública e mensagem, e o computador recebe e realiza a verificação do par, exemplo:
-Um sensor de temperatura ESP32 coleta a leitura 23.5 e precisa reportá‑la de forma autêntica a um gateway ou servidor na nuvem. O ESP32 gera as chaves (ou usa um par pré‑carregado), assina a mensagem $temp=23.5$ e publica no tópico $sensor-temperatura$ o par (mensagem, assinatura). Um computador (PC) subscreve‑se ao tópico, recebe a leitura e verifica a assinatura com a chave pública do sensor. Se a assinatura for válida, o dado é armazenado no banco; caso contrário, é descartado como potencialmente adulterado. Esse cenário representa o envio autenticado de dados de telemetria em uma rede de sensores.
-
-\textbf{$(III)$ ESP32 assina, ESP32 verifica.}
-Dois ESP32 comunicam‑se diretamente: um deles assina uma mensagem e publica; o outro, que possui a chave pública correspondente, verifica a assinatura. Ambas as pontas operam sob as mesmas restrições de hardware, exemplo:
-Em uma aplicação de segurança, um sensor de presença (ESP32‑A) detecta movimento e precisa alertar um atuador local (ESP32‑B) para acionar um alarme. O ESP32‑A assina a mensagem $alerta-movimento$ e a publica no tópico $segurança-alerta$. O ESP32‑B, que mantém a chave pública do sensor, subscreve‑se ao tópico, verifica a assinatura e, se autêntica, dispara o alarme. Ambas as pontas operam com os mesmos recursos limitados, simulando comunicação direta entre dispositivos em uma rede mesh ou edge computing
+Um sensor de temperatura ESP32 coleta a leitura 23.5 e precisa reportá‑la de forma autêntica a um gateway ou servidor na nuvem. O ESP32 gera as chaves (ou usa um par pré‑carregado), assina a mensagem $temp=23.5$ e publica no tópico \texttt{sensor-temperatura} o par (mensagem, assinatura). Um computador (PC) subscreve‑se ao tópico, recebe a leitura e verifica a assinatura com a chave pública do sensor. Se a assinatura for válida, o dado é armazenado no banco; caso contrário, é descartado como potencialmente adulterado. Esse cenário representa o envio autenticado de dados de telemetria em uma rede de sensores.
 
 
-
-O protocolo principal escolhido para a comunicação dos dispositivos durante os testes é o \textit{Message Queuing Telemetry Transport} MQTT~\cite{mqtt2014}. Ele foi escolhido por ser projetado pra ser leve e eficiente, mesmo com poucos recursos computacionais, por conta disso virou um padrão em dispositivos IoT. Alguns testes com HTTP serão realizados para comparação entre os protocolos.
+O protocolo principal escolhido para a comunicação dos dispositivos durante os testes é o \textit{Message Queuing Telemetry Transport} MQTT~\cite{mqtt2014}. Ele foi escolhido por ser projetado para ser leve e eficiente, mesmo com poucos recursos computacionais, por conta disso virou um padrão em dispositivos IoT.
 
 As seguintes métricas foram coletadas para cada esquema:
 \begin{itemize}
@@ -91,7 +86,7 @@ Para a produção deste trabalho, foram utilizados os modelos Sonnet 5.5 (Anthro
 \section{Resultados Experimentais no Computador}
 \label{sec:resultados_pc}
 
-Esta seção apresenta os resultados experimentais obtidos durante a Iniciação Científica (IC), executados em um computador de uso geral. Esses dados constituem a linha de base deste trabalho e serão usados como referência para a comparação com os resultados obtidos na ESP32, apresentados no Capítulo~\ref{sec:resultados_esp}. Como as implementações dos seis esquemas foram reaproveitadas integralmente na ESP32, a comparação entre as duas plataformas permite isolar o efeito do hardware restrito sobre o desempenho de cada algoritmo.
+Esta seção apresenta os resultados experimentais obtidos durante a Iniciação Científica (IC), executados em um computador de uso geral. Esses dados constituem a linha de base deste trabalho e serão usados como referência para a comparação com os resultados obtidos na ESP32, apresentados na Seção~\ref{sec:resultados_esp}. Como as implementações dos seis esquemas foram reaproveitadas integralmente na ESP32, a comparação entre as duas plataformas permite isolar o efeito do hardware restrito sobre o desempenho de cada algoritmo.
 
 
 \subsection{Resultados de Tempo}
@@ -158,7 +153,7 @@ O LOTS e o HORS ficam no extremo oposto: chaves públicas grandes (16~KB e 32~KB
 
 Os resultados obtidos no PC confirmam o comportamento descrito na literatura: cada esquema resolve uma limitação do seu anterior, mas introduz um novo gargalo. Nenhum dos esquemas avaliados consegue reunir simultaneamente chaves pequenas, suporte a muitas assinaturas (ou assinaturas ilimitadas) e ausência de estado.
 
-Essa matriz de \textit{trade-offs} é o que motiva a avaliação em ambientes com recursos limitados. No próximo capítulo, esses mesmos algoritmos serão executados em uma ESP32, permitindo quantificar o impacto do hardware restrito sobre os tempos de execução e o consumo de memória observados nesta linha de base.
+Essa matriz de \textit{trade-offs} é o que motiva a avaliação em ambientes com recursos limitados. Na próxima seção, esses mesmos algoritmos serão executados em uma ESP32, permitindo quantificar o impacto do hardware restrito sobre os tempos de execução e o consumo de memória observados nesta linha de base.
 
 
 % ---
@@ -172,11 +167,11 @@ Esta seção apresenta os resultados obtidos com a execução dos seis esquemas 
 \subsection{Testes Isolados (Microbenchmark)}
 \label{subsec:esp_isolado}
 
-Nesta etapa, cada algoritmo foi executado diretamente na ESP32, sem o uso de MQTT. O objetivo é comparar o tempo de execução e o consumo de memória com os resultados obtidos no PC (Seção~\ref{chap:resultados_pc}), permitindo calcular o fator de degradação imposto pelo hardware restrito.
+Nesta etapa, cada algoritmo foi executado diretamente na ESP32, sem o uso de MQTT. O objetivo é comparar o tempo de execução e o consumo de memória com os resultados obtidos no PC (Seção~\ref{sec:resultados_pc}), permitindo calcular o fator de degradação imposto pelo hardware restrito.
 
 \subsubsection{Resultados de Tempo}
 
-A Tabela~\ref{tab:esp_tempo} compara os tempos médios de geração de chaves, assinatura e verificação no PC e na ESP32. A coluna ``Fator'' indica quantas vezes a operação é mais lenta na ESP32 em relação ao PC.
+A Tabela~\ref{tab:esp_tempo} compara os tempos médios de geração de chaves, assinatura e verificação no PC e na ESP32. Os tempos da ESP32 correspondem ao benchmark isolado, sem MQTT.
 
 \begin{table}[ht]
     \centering
@@ -185,15 +180,15 @@ A Tabela~\ref{tab:esp_tempo} compara os tempos médios de geração de chaves, a
     \renewcommand{\arraystretch}{1.1}
     \begin{tabular}{l|cc|cc}
         \toprule
-        \multirow{}{\textbf{Esquema}} & \multicolumn{2}{c|}{\textbf{Assinatura (ms)}} & \multicolumn{2}{c}{\textbf{Verificação (ms)}} \\
+        \multirow{2}{*}{\textbf{Esquema}} & \multicolumn{2}{c|}{\textbf{Assinatura (ms)}} & \multicolumn{2}{c}{\textbf{Verificação (ms)}} \\
         \cmidrule(lr){2-3} \cmidrule(lr){4-5}
         & \textbf{PC} & \textbf{ESP32} & \textbf{PC} & \textbf{ESP32} \\
         \midrule
-        LOTS    & 0,003   & 0,074   & 0,237   & 10,095  \\
-        WOTS+   & 1,361   & 89,477  & 1,592   & 90,328  \\
-        HORS    & 0,003   & 0,101   & 1,902   & 1,118   \\
-        MSS     & 0,962   & 91,675  & 5,298   & 90,883  \\
-        HORST   & 2,598   & 97,265  & 2,602   & 15,713  \\
+        LOTS    & 0,003   & 0,074   & 0,237   & 10,082  \\
+        WOTS+   & 1,361   & 89,463  & 1,592   & 90,336  \\
+        HORS    & 0,003   & 0,104   & 1,902   & 1,127   \\
+        MSS     & 0,962   & 89,673  & 5,298   & 90,872  \\
+        HORST   & 2,598   & 97,286  & 2,602   & 15,675  \\
         SPHINCS & 505,337 & ---     & 21,919  & ---     \\
         \bottomrule
     \end{tabular}
@@ -201,15 +196,61 @@ A Tabela~\ref{tab:esp_tempo} compara os tempos médios de geração de chaves, a
 
 \textit{[Inserir análise aqui: comentar quais algoritmos sofreram maior degradação e relacionar com o uso intensivo de memória ou operações de hash.]}
 
+\subsubsection{Consumo de Memória}
+\label{subsubsec:esp_memoria}
+
+\begin{table}[ht]
+    \centering
+    \caption{Pico de uso de RAM na ESP32 por fase (em bytes)}
+    \label{tab:esp_memoria}
+    \renewcommand{\arraystretch}{1.1}
+    \begin{tabular}{l|ccc}
+        \toprule
+        \textbf{Esquema} & \textbf{Geração} & \textbf{Assinatura} & \textbf{Verificação} \\
+        \midrule
+        LOTS    & 16\,401 & 8\,208 & 0 \\
+        WOTS+   & 2\,160  & 2\,161 & 0 \\
+        HORS    & 65\,555 & 848    & 0 \\
+        MSS     & 71\,888 & 6\,548 & 0 \\
+        HORST   & 32\,819 & 9\,168 & 0 \\
+        SPHINCS & ---     & ---    & --- \\
+        \bottomrule
+    \end{tabular}
+    \par\smallskip
+    {\footnotesize Valores de pico de heap; 0 indica que a verificação não alocou memória dinâmica adicional. O SPHINCS não concluiu o benchmark isolado na ESP32.}
+\end{table}
+
 \subsection{Testes com MQTT (Sistema Completo)}
 \label{subsec:esp_mqtt}
 
-Nesta etapa, os algoritmos foram avaliados em três cenários de comunicação via MQTT, conforme descrito na Metodologia. As métricas incluem o tempo total de transação (processamento + rede) e o consumo energético.
+Nesta etapa, os algoritmos foram avaliados em dois cenários de comunicação via MQTT, conforme descrito na Metodologia. As métricas incluem o tempo de processamento e a corrente média.
 
 \subsubsection{Cenário I: PC Assina, ESP32 Verifica}
 \label{subsubsec:cenario_1}
 
-\textit{[Inserir tabela com tempo total, tempo de rede, tamanho do pacote MQTT e consumo energético (INA226).]}
+A Tabela~\ref{tab:cenario1} apresenta os tempos de assinatura no PC, de verificação na ESP32 e a corrente média e de pico medidas na janela do INA226.
+
+\begin{table}[ht]
+    \centering
+    \caption{Cenário I (PC assina, ESP32 verifica): processamento, corrente média e pico}
+    \label{tab:cenario1}
+    \renewcommand{\arraystretch}{1.1}
+    \resizebox{\linewidth}{!}{%
+    \begin{tabular}{l|cc|cc}
+        \toprule
+        \textbf{Esquema} & \textbf{Assinatura PC (ms)} & \textbf{Verificação ESP32 (ms)} & \textbf{Corrente média (mA)} & \textbf{Corrente de pico (mA)} \\
+        \midrule
+        LOTS    & 0,007   & 10,248  & 5,72 & 10,6 \\
+        WOTS+   & 2,628   & 108,528 & 6,37 & 12,7 \\
+        HORS    & 0,025   & 1,961   & 6,37 & 13,4 \\
+        HORST   & 2,347   & 19,847  & 6,20 & 14,6 \\
+        MSS     & 1,267   & 87,397  & 6,06 & 12,6 \\
+        SPHINCS & 523,533 & 1185,419& 6,11 & 9,4 \\
+        \bottomrule
+    \end{tabular}}
+    \par\smallskip
+    {\footnotesize Mediana de três execuções para os tempos; corrente média temporal na janela do INA226, incluindo 5 s de estabilização antes e depois da operação. O pico é o maior valor amostrado entre as três execuções.}
+\end{table}
 
 \textit{[Análise: destacar a viabilidade do esquema no lado do destinatário.]}
 
@@ -221,58 +262,53 @@ Nesta etapa, os algoritmos foram avaliados em três cenários de comunicação v
 % ============================================================
 \begin{table}[ht]
     \centering
-    \caption{Cenário II (ESP32 assina, PC verifica): processamento, pacote e energia medida}
+    \caption{Cenário II (ESP32 assina, PC verifica): processamento, pacote, corrente média e pico}
     \label{tab:cenario2}
     \renewcommand{\arraystretch}{1.1}
-    \begin{tabular}{l|cc|c|c|c}
+    \resizebox{\linewidth}{!}{%
+    \begin{tabular}{l|cc|c|c|cc}
         \toprule
-        \textbf{Esquema} & \textbf{Assinatura ESP (ms)} & \textbf{Verificação PC (ms)} & \textbf{Pacote (B)} & \textbf{Duração INA (s)} & \textbf{Energia (mJ)} \\
+        \textbf{Esquema} & \textbf{Assinatura ESP (ms)} & \textbf{Verificação PC (ms)} & \textbf{Pacote (B)} & \textbf{Duração INA (s)} & \textbf{Corrente média (mA)} & \textbf{Corrente de pico (mA)} \\
         \midrule
-        LOTS    & 0,078   & 0,660 & 24\,635 & 10,16 & 298,50 \\
-        WOTS+   & 92,682  & 2,807 & 4\,412  & 10,16 & 301,06 \\
-        HORS    & 0,133   & 3,062 & 33\,647 & 9,65  & 279,43 \\
-        MSS     & 90,870  & 5,781 & 5\,534  & 12,20 & 379,90 \\
-        HORST   & 149,149 & 3,993 & 9\,232  & 10,67 & 300,96 \\
-        SPHINCS & ---     & ---   & 36\,986 & ---   & --- \\
+        LOTS    & 0,074   & 0,349 & 24\,635 & 11,32 & 5,88  & 15,8 \\
+        WOTS+   & 92,648  & 2,236 & 4\,412  & 11,54 & 6,36  & 12,3 \\
+        HORS    & 0,089   & 0,083 & 33\,647 & 11,41 & 5,79  & 16,5 \\
+        MSS     & 90,731  & 3,309 & 5\,534  & 13,12 & 6,31  & 8,9 \\
+        HORST   & 99,586  & 0,426 & 9\,232  & 11,45 & 12,34 & 13,1 \\
+        SPHINCS & ---     & ---   & ---     & ---   & ---   & --- \\
         \bottomrule
-    \end{tabular}
+    \end{tabular}}
     \par\smallskip
-    {\footnotesize Energia integrada na janela do INA226, incluindo 5 s de estabilização antes e depois da operação; a duração varia entre execuções. Pacote calculado como 12 B + mensagem + chave + assinatura.}
+    {\footnotesize Mediana de três execuções para os tempos; corrente média temporal na janela do INA226, incluindo 5 s de estabilização antes e depois da operação. O pico é o maior valor amostrado entre as três execuções. Pacote calculado como 12 B + mensagem + chave + assinatura.}
 \end{table}
 
 \textit{[Análise: destacar se o tempo de assinatura na ESP32 somado à transmissão é aceitável para aplicações de telemetria.]}
 
-\subsubsection{Cenário III: ESP32 Assina, ESP32 Verifica}
-\label{subsubsec:cenario_3}
-
-\textit{[Inserir tabela com tempo total, tempo de rede, tamanho do pacote MQTT e consumo energético (INA226).]}
-
-\textit{[Análise: avaliar o pior caso, em que ambas as pontas são restritas. Destacar quais esquemas são inviáveis neste cenário.]}
-
-\subsection{Consumo Energético e Vazão}
+\subsection{Corrente Média, Pico e Vazão}
 \label{subsec:esp_energia_vazao}
 
-A Tabela~\ref{tab:esp_energia} consolida os dados de energia e vazão medidos para cada cenário.
+A Tabela~\ref{tab:esp_energia} consolida os dados de corrente média, corrente de pico e vazão medidos para cada cenário.
 
 \begin{table}[ht]
     \centering
-    \caption{Consumo energético e vazão por cenário}
+    \caption{Corrente média, pico e vazão por cenário}
     \label{tab:esp_energia}
-    \begin{tabular}{l|ccc}
+    \resizebox{\linewidth}{!}{%
+    \begin{tabular}{l|cccc}
         \toprule
-        \textbf{Esquema} & \textbf{Energia (mJ)} & \textbf{Vazão (KB/s)} & \textbf{Overhead MQTT (\%)} \\
+        \textbf{Esquema} & \textbf{Corrente média (mA)} & \textbf{Corrente de pico (mA)} & \textbf{Vazão (KB/s)} & \textbf{Overhead MQTT (\%)} \\
         \midrule
-        LOTS    & [preencher] & [preencher] & [preencher] \\
-        WOTS+   & [preencher] & [preencher] & [preencher] \\
-        HORS    & [preencher] & [preencher] & [preencher] \\
-        MSS     & [preencher] & [preencher] & [preencher] \\
-        HORST   & [preencher] & [preencher] & [preencher] \\
-        SPHINCS & [preencher] & [preencher] & [preencher] \\
+        LOTS    & [preencher] & [preencher] & [preencher] & [preencher] \\
+        WOTS+   & [preencher] & [preencher] & [preencher] & [preencher] \\
+        HORS    & [preencher] & [preencher] & [preencher] & [preencher] \\
+        MSS     & [preencher] & [preencher] & [preencher] & [preencher] \\
+        HORST   & [preencher] & [preencher] & [preencher] & [preencher] \\
+        SPHINCS & [preencher] & [preencher] & [preencher] & [preencher] \\
         \bottomrule
-    \end{tabular}
+    \end{tabular}}
 \end{table}
 
-\textit{[Inserir análise aqui: comentar a correlação entre o tamanho da assinatura e o consumo energético, e o impacto do overhead do MQTT.]}
+\textit{[Inserir análise aqui: comentar a correlação entre o tamanho da assinatura e a corrente média e de pico, e o impacto do overhead do MQTT.]}
 
 \subsection{Síntese Comparativa: PC vs. ESP32}
 \label{subsec:sintese_esp}
