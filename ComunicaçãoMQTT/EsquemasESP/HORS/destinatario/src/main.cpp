@@ -13,6 +13,8 @@ const int porta = 1883;
 // Pinos de hardware
 const int LED_VERDE    = 14;
 const int LED_VERMELHO = 12;
+const int SINAL_INA = 27;
+const unsigned long INA_SETTLE_MS = 5000;
 
 // Tópico pelo qual o PC (remetente) envia o pacote assinado para a ESP32 verificar
 const char* TOPICO_RECEBER = "hors";
@@ -111,6 +113,10 @@ void callback(char* topico, byte* payload, unsigned int length) {
     const unsigned char (*PKeys)[HORS_N] = (const unsigned char (*)[HORS_N])pk_bytes;
 
     // 2. Verifica a assinatura (medindo tempo e hashes)
+    digitalWrite(SINAL_INA, HIGH);
+    Serial.println("LEITOR_CORRENTE=INICIANDO");
+    delay(INA_SETTLE_MS);
+
     uint32_t heap_antes = ESP.getFreeHeap();
     sha256_reset_counter();
     uint32_t t0 = micros();
@@ -147,6 +153,10 @@ void callback(char* topico, byte* payload, unsigned int length) {
         digitalWrite(LED_VERMELHO, HIGH); delay(500); digitalWrite(LED_VERMELHO, LOW);
     }
 
+    delay(INA_SETTLE_MS);
+    digitalWrite(SINAL_INA, LOW);
+    Serial.println("LEITOR_CORRENTE=FINALIZADO");
+
     free(sig_bytes);
     free(pk_bytes);
     free(msg);
@@ -180,6 +190,8 @@ void setup() {
     Serial.println("========================================");
     pinMode(LED_VERDE, OUTPUT);
     pinMode(LED_VERMELHO, OUTPUT);
+    pinMode(SINAL_INA, OUTPUT);
+    digitalWrite(SINAL_INA, LOW);
 
     WiFi.begin(ssid, password);
     while (WiFi.status() != WL_CONNECTED) {
@@ -192,6 +204,7 @@ void setup() {
 
     client.setServer(broker, porta);
     client.setBufferSize(40000); // Garante buffer suficiente para o pacote HORS (~34KB)
+    client.setKeepAlive(60);
     client.setCallback(callback);
 }
 

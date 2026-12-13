@@ -155,6 +155,14 @@ Os remetentes LOTS, WOTS, HORS, HORST, MSS e SPHINCS usam o mesmo esquema do
 A fiação é a mesma do benchmark: GPIO27 do remetente → GPIO27 do leitor INA226,
 com GND comum.
 
+No fluxo inverso (PC assina, ESP32 verifica), os seis firmwares
+`<ALGO>/destinatario` também acionam o GPIO27: ao receber e validar o pacote,
+colocam o pino em **HIGH**, aguardam **5 s**, verificam a assinatura, aguardam
+mais **5 s** e voltam para **LOW**. O keepalive MQTT é elevado para 60 s porque
+o callback fica bloqueado durante essas esperas. A janela do INA começa depois
+da chegada do pacote; portanto o consumo de recepção de rádio/MQTT não entra
+nessa medição, apenas a verificação e o entorno imediato.
+
 ### Marcação das etapas no GPIO26
 
 Além do GPIO27, os seis remetentes ligam o **GPIO26 → GPIO26 do leitor INA226**
