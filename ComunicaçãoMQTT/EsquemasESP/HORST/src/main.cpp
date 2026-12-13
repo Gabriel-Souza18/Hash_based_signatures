@@ -1,153 +1,209 @@
 #include <Arduino.h>
-/*
-const int LED_PIN = 2;
-
-void setup() {
-  pinMode(LED_PIN, OUTPUT);
-}
-
-void loop() {
-  digitalWrite(LED_PIN, HIGH);
-  delay(1000);
-
-  digitalWrite(LED_PIN, LOW);
-  delay(1000);
-}*/
-
 #include <WiFi.h>
 #include <PubSubClient.h>
+#include "soc/soc.h"
+#include "soc/rtc_cntl_reg.h"
+#include <sodium.h>
 
-const char* ssid = "Gabriel";
-const char* password = "@tamara12";
-const char* broker = "192.168.3.105";   // IP do PC que executa o Mosquitto
+extern "C" {
+#include "keys.h"
+#include "horst_tree.h"
+#include "sha256.h"
+}
+
+#define HORST_PKEY_SIZE      ((size_t)sizeof(PublicKey))
+#define HORST_SIGNATURE_SIZE ((size_t)sizeof(Assinatura))
+
+const char *ssid = "Gabriel";
+const char *password = "@tamara12";
+const char *broker = "192.168.3.105";
 const int porta = 1883;
-
-const int LED_PIN = 2;
+const int BOTAO_PIN = 34;
+const int LED_VERDE = 14;
+const int LED_VERMELHO = 12;
+// Mesmo esquema do BENCH_ESP: GPIO27 em HIGH inicia a gravação no leitor
+// INA226 e LOW finaliza. A fiação entre as ESPs permanece a mesma.
+const int SINAL_INA = 27;
+const unsigned long INA_SETTLE_MS = 5000;
+const char *TOPICO_ENVIAR = "horst/esp_to_pc";
+const char *MENSAGEM_PADRAO = "Mensagem assinada pelo ESP32 (HORST)";
 
 WiFiClient espClient;
 PubSubClient client(espClient);
 
-void callback(char* topic, byte* payload, unsigned int length) {
-  Serial.print("\nRecebido pacote no topico [");
-  Serial.print(topic);
-  Serial.print("] com ");
-  Serial.print(length);
-  Serial.println(" bytes.");
+static bool botaoPressionado() {
+    return digitalRead(BOTAO_PIN) == HIGH;
+}
 
-  if (length < 8) {
-    Serial.println("Erro: Pacote curto demais.");
-    return;
-  }
+static uint8_t *empacotar(const char *mensagem, const uint8_t *pkey,
+                          size_t tamanho_pkey, const uint8_t *assinatura,
+                          size_t tamanho_assinatura, size_t *tamanho_pacote) {
+    size_t tamanho_msg = strlen(mensagem);
+    *tamanho_pacote = 12 + tamanho_msg + tamanho_pkey + tamanho_assinatura;
+    uint8_t *pacote = (uint8_t *)malloc(*tamanho_pacote);
+    if (!pacote) return NULL;
 
-  // Pisca o LED indicando recepcao
-  digitalWrite(LED_PIN, HIGH);
-  delay(100);
-  digitalWrite(LED_PIN, LOW);
+    uint8_t *p = pacote;
+    uint32_t tamanho = (uint32_t)tamanho_msg;
+    memcpy(p, &tamanho, 4); p += 4;
+    memcpy(p, mensagem, tamanho_msg); p += tamanho_msg;
+    tamanho = (uint32_t)tamanho_pkey;
+    memcpy(p, &tamanho, 4); p += 4;
+    memcpy(p, pkey, tamanho_pkey); p += tamanho_pkey;
+    tamanho = (uint32_t)tamanho_assinatura;
+    memcpy(p, &tamanho, 4); p += 4;
+    memcpy(p, assinatura, tamanho_assinatura);
+    return pacote;
+}
 
-  // 1. Extrai o tamanho da mensagem (primeiros 4 bytes)
-  uint32_t tamanho_msg;
-  memcpy(&tamanho_msg, payload, 4);
+static bool gerarEEnviar() {
+    Serial.println();
+    Serial.println("========== HORST: INICIO ==========");
+    Serial.printf("[HORST] T=%d, K=%d, H=%d, chave publica=%u bytes, assinatura=%u bytes.\n",
+                  HORST_T, HORST_K, HORST_H,
+                  (unsigned int)HORST_PKEY_SIZE, (unsigned int)HORST_SIGNATURE_SIZE);
+    uint32_t heap_antes = ESP.getFreeHeap();
+    Serial.printf("[HORST] Heap inicial: %u bytes.\n", heap_antes);
 
-  if (4 + tamanho_msg + 4 > length) {
-    Serial.println("Erro: Tamanho da mensagem invalido ou pacote truncado.");
-    return;
-  }
+    Keys *keys = (Keys *)malloc(sizeof(Keys));
+    Assinatura *assinatura = (Assinatura *)malloc(sizeof(Assinatura));
+    uint8_t *pacote = NULL;
+    size_t pacote_size = 0;
+    uint32_t inicio_keygen = 0, tempo_keygen = 0;
+    uint32_t inicio_sign = 0, tempo_sign = 0;
+    unsigned long long hashes_keygen = 0, hashes_sign = 0;
+    char metricas[360];
+    uint32_t uso_ram = 0;
+    bool enviado = false;
+    if (!keys || !assinatura) {
+        Serial.println("[HORST][ERRO] Falha ao alocar chaves ou assinatura.");
+        goto cleanup;
+    }
 
-  // 2. Extrai a mensagem
-  char* mensagem = (char*)malloc(tamanho_msg + 1);
-  if (mensagem == NULL) {
-    Serial.println("Erro de memoria ao alocar string da mensagem.");
-    return;
-  }
-  memcpy(mensagem, payload + 4, tamanho_msg);
-  mensagem[tamanho_msg] = '\0';
+    sha256_reset_counter();
+    inicio_keygen = micros();
+    gerarKeys(keys);
+    tempo_keygen = micros() - inicio_keygen;
+    hashes_keygen = sha256_get_counter();
+    Serial.printf("[HORST] Chaves geradas em %u us; hashes=%llu.\n",
+                  tempo_keygen, hashes_keygen);
 
-  // 3. Extrai o tamanho da assinatura (4 bytes após a mensagem)
-  uint32_t tamanho_assinatura;
-  memcpy(&tamanho_assinatura, payload + 4 + tamanho_msg, 4);
+    sha256_reset_counter();
+    inicio_sign = micros();
+    assinarMensagem(MENSAGEM_PADRAO, (int)strlen(MENSAGEM_PADRAO),
+                    assinatura, keys->SKeys);
+    tempo_sign = micros() - inicio_sign;
+    hashes_sign = sha256_get_counter();
+    Serial.printf("[HORST] Assinatura gerada em %u us; hashes=%llu.\n",
+                  tempo_sign, hashes_sign);
 
-  if (4 + tamanho_msg + 4 + tamanho_assinatura != length) {
-    Serial.println("Erro: Integridade do pacote corrompida (tamanho assinatura incorreto).");
-    free(mensagem);
-    return;
-  }
+    pacote = empacotar(MENSAGEM_PADRAO, (const uint8_t *)&keys->PKey,
+                       HORST_PKEY_SIZE, (const uint8_t *)assinatura,
+                       HORST_SIGNATURE_SIZE, &pacote_size);
+    if (!pacote) {
+        Serial.println("[HORST][ERRO] Falha ao alocar pacote MQTT.");
+        goto cleanup;
+    }
+    Serial.printf("[HORST] Pacote pronto: %u bytes.\n", (unsigned int)pacote_size);
+    uso_ram = heap_antes > ESP.getFreeHeap() ? heap_antes - ESP.getFreeHeap() : 0;
 
-  // 4. Extrai a assinatura binaria
-  byte* assinatura = (byte*)malloc(tamanho_assinatura);
-  if (assinatura == NULL) {
-    Serial.println("Erro de memoria ao alocar buffer da assinatura.");
-    free(mensagem);
-    return;
-  }
-  memcpy(assinatura, payload + 4 + tamanho_msg + 4, tamanho_assinatura);
+    snprintf(metricas, sizeof(metricas),
+             "{\"dispositivo\":\"ESP32\",\"algoritmo\":\"HORST\",\"operacao\":\"assinatura\","
+             "\"tempo_keygen_us\":%u,\"tempo_assinatura_us\":%u,"
+             "\"numero_hashes\":%llu,\"tamanho_pkey_bytes\":%u,"
+             "\"tamanho_assinatura_bytes\":%u,\"uso_ram_bytes\":%u}",
+             tempo_keygen, tempo_sign, hashes_keygen + hashes_sign,
+             (unsigned int)HORST_PKEY_SIZE, (unsigned int)HORST_SIGNATURE_SIZE,
+             (unsigned int)uso_ram);
+    if (!client.publish("estat/esp", metricas)) {
+        Serial.println("[HORST][ERRO] Falha ao publicar metricas.");
+        goto cleanup;
+    }
+    Serial.println("[HORST] Metricas publicadas em estat/esp.");
+    enviado = client.publish(TOPICO_ENVIAR, pacote, (unsigned int)pacote_size);
+    Serial.printf("[HORST] Publicacao do pacote: %s.\n", enviado ? "SUCESSO" : "FALHA");
 
-  // Exibe informações desempacotadas
-  Serial.println("====== DADOS DESEMPACOTADOS ======");
-  Serial.print("Mensagem: \"");
-  Serial.print(mensagem);
-  Serial.println("\"");
-  
-  Serial.print("Tamanho Assinatura: ");
-  Serial.print(tamanho_assinatura);
-  Serial.println(" bytes.");
-  
-  Serial.print("Assinatura (primeiros 16 bytes em HEX): ");
-  for (unsigned int i = 0; i < 16 && i < tamanho_assinatura; i++) {
-    char hexBuf[3];
-    sprintf(hexBuf, "%02x", assinatura[i]);
-    Serial.print(hexBuf);
-  }
-  Serial.println("...");
-  Serial.println("==================================");
+cleanup:
+    if (enviado) {
+        digitalWrite(LED_VERDE, HIGH); delay(500); digitalWrite(LED_VERDE, LOW);
+    } else {
+        digitalWrite(LED_VERMELHO, HIGH); delay(500); digitalWrite(LED_VERMELHO, LOW);
+    }
+    free(pacote);
+    free(assinatura);
+    free(keys);
+    Serial.printf("[HORST] Heap final: %u bytes.\n", ESP.getFreeHeap());
+    Serial.println("=========== HORST: FIM ===========");
+    return enviado;
+}
 
-  // Libera a memória alocada
-  free(mensagem);
-  free(assinatura);
+static void reconectar() {
+    while (!client.connected()) {
+        Serial.printf("[MQTT] Conectando ao broker %s:%d...\n", broker, porta);
+        if (client.connect("ESP32_HORST_Transmitter")) {
+            Serial.println("[MQTT] Conectado ao broker.");
+        } else {
+            Serial.printf("[MQTT] Falha na conexao, rc=%d. Tentando em 5s...\n",
+                          client.state());
+            delay(5000);
+        }
+    }
+}
+
+// Espera mantendo o MQTT ativo (as esperas do INA são de 5 s cada).
+static void aguardarComMqtt(unsigned long duracao_ms) {
+    unsigned long inicio = millis();
+    while (millis() - inicio < duracao_ms) {
+        if (!client.connected()) reconectar();
+        client.loop();
+        delay(10);
+    }
 }
 
 void setup() {
-  Serial.begin(115200);
-  delay(1000); // Aguarda a serial se estabilizar
-  Serial.println("Teste Serial OK");
-  pinMode(LED_PIN, OUTPUT);
-  WiFi.begin(ssid, password);
-  while (WiFi.status() != WL_CONNECTED) {
-//    digitalWrite(LED_PIN, LOW);
-    delay(500);
-    Serial.print(".");
-  }
-//  digitalWrite(LED_PIN, HIGH);
+    WRITE_PERI_REG(RTC_CNTL_BROWN_OUT_REG, 0); // Desabilita o detector de Brownout
+    Serial.begin(115200);
+    delay(1000);
+    Serial.println("===== Inicializando publisher HORST =====");
+    pinMode(BOTAO_PIN, INPUT);
+    pinMode(LED_VERDE, OUTPUT);
+    pinMode(LED_VERMELHO, OUTPUT);
+    pinMode(SINAL_INA, OUTPUT);
+    digitalWrite(SINAL_INA, LOW);
 
-  Serial.println("\nWiFi conectado");
-
-  client.setServer(broker, porta);
-  client.setCallback(callback);
-}
-
-void reconectar() {
-  while (!client.connected()) {
-    Serial.print("Tentando conectar ao broker MQTT...");
-    if (client.connect("ESP32_Cliente")) {
-      client.subscribe("teste/esp");
-      Serial.println(" conectado!");
-    } else {
-      Serial.print(" falhou, rc=");
-      Serial.print(client.state());
-      Serial.println(". Tentando novamente em 5 segundos...");
-      delay(5000);
+    if (sodium_init() < 0) {
+        Serial.println("[HORST][ERRO] Falha ao inicializar libsodium.");
     }
-  }
+
+    WiFi.begin(ssid, password);
+    while (WiFi.status() != WL_CONNECTED) {
+        delay(500);
+        Serial.print(".");
+    }
+    Serial.println("\nWiFi conectado!");
+
+    client.setServer(broker, porta);
+    client.setBufferSize(20000); // Suporta o pacote HORST (~9.3KB)
 }
 
 void loop() {
-  if (!client.connected()) reconectar();
-  client.loop();
+    if (!client.connected()) {
+        reconectar();
+    }
+    client.loop();
 
-  // Publica uma mensagem a cada 3 segundos
-  static unsigned long ultimo = 0;
-  if (millis() - ultimo > 3000) {
-    ultimo = millis();
-    client.publish("teste/pc", "Olá PC!");
-    Serial.println("Mensagem enviada");
-  }
+    if (botaoPressionado()) {
+        Serial.println("[HORST] Botao pressionado; iniciando gravacao INA.");
+        digitalWrite(SINAL_INA, HIGH);
+        Serial.println("LEITOR_CORRENTE=INICIANDO");
+        aguardarComMqtt(INA_SETTLE_MS);
+
+        gerarEEnviar();
+
+        aguardarComMqtt(INA_SETTLE_MS);
+        digitalWrite(SINAL_INA, LOW);
+        Serial.println("LEITOR_CORRENTE=FINALIZADO");
+
+        while (botaoPressionado()) { client.loop(); delay(10); }
+    }
 }

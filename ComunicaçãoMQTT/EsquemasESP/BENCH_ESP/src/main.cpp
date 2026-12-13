@@ -48,8 +48,12 @@ static BenchSerialSilencer BenchSerial;
 const int BUTTON_PIN = 34;
 const int LED_RED_PIN = 12;
 const int LED_GREEN_PIN = 14;
+const int LOGGER_SIGNAL_PIN = 27;
+const int LOGGER_PHASE_SIGNAL_PIN = 26;
 const int LED_RED_BRIGHTNESS = 32;   // PWM de 0 a 255
 const int LED_GREEN_BRIGHTNESS = 64; // PWM de 0 a 255
+static const unsigned long LOGGER_SETTLE_TIME_MS = 5000;
+static const unsigned long LOGGER_PHASE_PULSE_TIME_MS = 50;
 
 // ─── Includes condicionais ao algoritmo selecionado ──────────────────────────
 extern "C" {
@@ -129,6 +133,21 @@ static void printValidacao(bool valida) {
     BenchOutputSerial.println(valida ? "VALIDA" : "INVALIDA");
 }
 
+static void avisarProximaEtapa(const char *etapa) {
+    BenchOutputSerial.print("AVISO=PASSANDO_PARA_PROXIMA_ETAPA ETAPA=");
+    BenchOutputSerial.println(etapa);
+    digitalWrite(LOGGER_PHASE_SIGNAL_PIN, HIGH);
+    delay(LOGGER_PHASE_PULSE_TIME_MS);
+    digitalWrite(LOGGER_PHASE_SIGNAL_PIN, LOW);
+}
+
+static void sinalizarInicioGeracao() {
+    BenchOutputSerial.println("ETAPA=GERACAO");
+    digitalWrite(LOGGER_PHASE_SIGNAL_PIN, HIGH);
+    delay(LOGGER_PHASE_PULSE_TIME_MS);
+    digitalWrite(LOGGER_PHASE_SIGNAL_PIN, LOW);
+}
+
 // ─── Macro de medição ─────────────────────────────────────────────────────────
 // Captura heap_antes, zera contador SHA, executa bloco, captura métricas.
 #define MEDIR(resultado, bloco)                          \
@@ -152,35 +171,55 @@ static void printValidacao(bool valida) {
 static void bench_lots() {
     uint8_t msgHash[32] = {0};
     sha256_bytes(MENSAGEM_TESTE, strlen(MENSAGEM_TESTE), msgHash);
+    SecretKeys *sKeys = nullptr;
+    PublicKeys *pKeys = nullptr;
+    uint8_t (*assinatura)[32] = nullptr;
+    BenchResult resultado;
     g_execucao_compartilhada = true;
+
     for (int r = 0; r < BENCH_RUNS; r++) {
         g_execucao = (unsigned int)(r + 1);
-        SecretKeys *sKeys = nullptr;
-        PublicKeys *pKeys = nullptr;
-        uint8_t (*assinatura)[32] = nullptr;
-        BenchResult resultado;
-
+        free(sKeys);
+        sKeys = nullptr;
         g_operacao = "GEN_SK";
         MEDIR(resultado, {
             sKeys = malloc_Skeys();
             if (sKeys) generateSecretKeys(sKeys);
         });
         printResultado("run", resultado);
+        delay(50);
+    }
 
+    for (int r = 0; r < BENCH_RUNS; r++) {
+        g_execucao = (unsigned int)(r + 1);
+        free(pKeys);
+        pKeys = nullptr;
         g_operacao = "GEN_PK";
         MEDIR(resultado, {
             pKeys = malloc_Pkeys();
             if (pKeys && sKeys) generatePublicKeys(pKeys, sKeys);
         });
         printResultado("run", resultado);
+        delay(50);
+    }
 
+    avisarProximaEtapa("ASSINATURA");
+    for (int r = 0; r < BENCH_RUNS; r++) {
+        g_execucao = (unsigned int)(r + 1);
+        free(assinatura);
+        assinatura = nullptr;
         g_operacao = "ASSINATURA";
         MEDIR(resultado, {
             assinatura = (uint8_t (*)[32])malloc(256 * 32);
             if (assinatura && sKeys) assinarMSG(msgHash, sKeys, assinatura);
         });
         printResultado("run", resultado);
+        delay(50);
+    }
 
+    avisarProximaEtapa("VERIFICACAO");
+    for (int r = 0; r < BENCH_RUNS; r++) {
+        g_execucao = (unsigned int)(r + 1);
         bool valida = false;
         g_operacao = "VERIFICACAO";
         MEDIR(resultado, {
@@ -188,12 +227,12 @@ static void bench_lots() {
         });
         printResultado("run", resultado);
         printValidacao(valida);
-
-        free(assinatura);
-        free(pKeys);
-        free(sKeys);
         delay(50);
     }
+
+    free(assinatura);
+    free(pKeys);
+    free(sKeys);
     g_execucao_compartilhada = false;
 }
 
@@ -221,32 +260,66 @@ static void bench_wots() {
     inicializar_seeds_deterministico();
     uint8_t msgHash[WOTS_N] = {0};
     sha256_bytes(MENSAGEM_TESTE, strlen(MENSAGEM_TESTE), msgHash);
+    SecretKeys *sKeys = nullptr;
+    PublicKeys *pKeys = nullptr;
+    Assinatura *assinatura = nullptr;
+    BenchResult resultado;
     g_execucao_compartilhada = true;
+
     for (int r = 0; r < BENCH_RUNS; r++) {
         g_execucao = (unsigned int)(r + 1);
-        SecretKeys *sKeys = nullptr;
-        PublicKeys *pKeys = nullptr;
-        Assinatura *assinatura = nullptr;
-        BenchResult resultado;
+        free(sKeys);
+        sKeys = nullptr;
         g_operacao = "GEN_SK";
-        MEDIR(resultado, { sKeys = mallocSkeys(); if (sKeys) generateSKeys(sKeys); });
+        MEDIR(resultado, {
+            sKeys = mallocSkeys();
+            if (sKeys) generateSKeys(sKeys);
+        });
         printResultado("run", resultado);
+        delay(50);
+    }
+
+    for (int r = 0; r < BENCH_RUNS; r++) {
+        g_execucao = (unsigned int)(r + 1);
+        free(pKeys);
+        pKeys = nullptr;
         g_operacao = "GEN_PK";
-        MEDIR(resultado, { pKeys = mallocPkeys(); if (pKeys && sKeys) generatePKeys(pKeys, sKeys); });
+        MEDIR(resultado, {
+            pKeys = mallocPkeys();
+            if (pKeys && sKeys) generatePKeys(pKeys, sKeys);
+        });
         printResultado("run", resultado);
+        delay(50);
+    }
+
+    avisarProximaEtapa("ASSINATURA");
+    for (int r = 0; r < BENCH_RUNS; r++) {
+        g_execucao = (unsigned int)(r + 1);
+        free(assinatura);
+        assinatura = nullptr;
         g_operacao = "ASSINATURA";
-        MEDIR(resultado, { assinatura = mallocAssinatura(); if (assinatura && sKeys) assinarMensagem(msgHash, assinatura, sKeys); });
+        MEDIR(resultado, {
+            assinatura = mallocAssinatura();
+            if (assinatura && sKeys) assinarMensagem(msgHash, assinatura, sKeys);
+        });
         printResultado("run", resultado);
+        delay(50);
+    }
+
+    avisarProximaEtapa("VERIFICACAO");
+    for (int r = 0; r < BENCH_RUNS; r++) {
+        g_execucao = (unsigned int)(r + 1);
         int valida = 0;
         g_operacao = "VERIFICACAO";
         MEDIR(resultado, { if (assinatura && pKeys) valida = verificarMensagem(msgHash, assinatura, pKeys); });
         printResultado("run", resultado);
         printValidacao(valida);
-        free(assinatura);
-        free(pKeys);
-        free(sKeys);
         delay(50);
     }
+
+    free(assinatura);
+    free(pKeys);
+    free(sKeys);
     g_execucao_compartilhada = false;
 }
 
@@ -374,21 +447,41 @@ static void bench_wots_legacy() {
 #if defined(BENCH_HORS)
 
 static void bench_hors() {
+    Keys *keys = nullptr;
+    Assinatura *assinatura = nullptr;
+    BenchResult resultado;
     g_execucao_compartilhada = true;
+
     for (int r = 0; r < BENCH_RUNS; r++) {
         g_execucao = (unsigned int)(r + 1);
-        Keys *keys = nullptr;
-        Assinatura *assinatura = nullptr;
-        BenchResult resultado;
+        free(keys);
+        keys = nullptr;
         g_operacao = "GEN_KEYS";
-        MEDIR(resultado, { keys = (Keys *)malloc(sizeof(Keys)); if (keys) gerarKeys(keys); });
+        MEDIR(resultado, {
+            keys = (Keys *)malloc(sizeof(Keys));
+            if (keys) gerarKeys(keys);
+        });
         printResultado("run", resultado);
+        delay(50);
+    }
+
+    avisarProximaEtapa("ASSINATURA");
+    for (int r = 0; r < BENCH_RUNS; r++) {
+        g_execucao = (unsigned int)(r + 1);
+        free(assinatura);
+        assinatura = nullptr;
         g_operacao = "ASSINATURA";
         MEDIR(resultado, {
             assinatura = (Assinatura *)malloc(sizeof(Assinatura));
             if (assinatura && keys) assinarMensagem(MENSAGEM_TESTE, strlen(MENSAGEM_TESTE), assinatura, keys->SKeys);
         });
         printResultado("run", resultado);
+        delay(50);
+    }
+
+    avisarProximaEtapa("VERIFICACAO");
+    for (int r = 0; r < BENCH_RUNS; r++) {
+        g_execucao = (unsigned int)(r + 1);
         int valida = 0;
         g_operacao = "VERIFICACAO";
         MEDIR(resultado, {
@@ -396,10 +489,11 @@ static void bench_hors() {
         });
         printResultado("run", resultado);
         printValidacao(valida);
-        free(assinatura);
-        free(keys);
         delay(50);
     }
+
+    free(assinatura);
+    free(keys);
     g_execucao_compartilhada = false;
 }
 
@@ -500,21 +594,41 @@ static void bench_hors_legacy() {
 #if defined(BENCH_HORST)
 
 static void bench_horst() {
+    Keys *keys = nullptr;
+    Assinatura *assinatura = nullptr;
+    BenchResult resultado;
     g_execucao_compartilhada = true;
+
     for (int r = 0; r < BENCH_RUNS; r++) {
         g_execucao = (unsigned int)(r + 1);
-        Keys *keys = nullptr;
-        Assinatura *assinatura = nullptr;
-        BenchResult resultado;
+        free(keys);
+        keys = nullptr;
         g_operacao = "GEN_KEYS";
-        MEDIR(resultado, { keys = (Keys *)malloc(sizeof(Keys)); if (keys) gerarKeys(keys); });
+        MEDIR(resultado, {
+            keys = (Keys *)malloc(sizeof(Keys));
+            if (keys) gerarKeys(keys);
+        });
         printResultado("run", resultado);
+        delay(50);
+    }
+
+    avisarProximaEtapa("ASSINATURA");
+    for (int r = 0; r < BENCH_RUNS; r++) {
+        g_execucao = (unsigned int)(r + 1);
+        free(assinatura);
+        assinatura = nullptr;
         g_operacao = "ASSINATURA";
         MEDIR(resultado, {
             assinatura = (Assinatura *)malloc(sizeof(Assinatura));
             if (assinatura && keys) assinarMensagem(MENSAGEM_TESTE, strlen(MENSAGEM_TESTE), assinatura, keys->SKeys);
         });
         printResultado("run", resultado);
+        delay(50);
+    }
+
+    avisarProximaEtapa("VERIFICACAO");
+    for (int r = 0; r < BENCH_RUNS; r++) {
+        g_execucao = (unsigned int)(r + 1);
         int valida = 0;
         g_operacao = "VERIFICACAO";
         MEDIR(resultado, {
@@ -522,10 +636,11 @@ static void bench_horst() {
         });
         printResultado("run", resultado);
         printValidacao(valida);
-        free(assinatura);
-        free(keys);
         delay(50);
     }
+
+    free(assinatura);
+    free(keys);
     g_execucao_compartilhada = false;
 }
 
@@ -641,13 +756,17 @@ static void liberar_contexto_mss(No *raiz, Folha *folhas) {
 }
 
 static void bench_mss() {
+    Folha *folhas = nullptr;
+    No *raiz = nullptr;
+    AssinaturaMSS *assinatura = nullptr;
+    BenchResult resultado;
     g_execucao_compartilhada = true;
+
     for (int r = 0; r < BENCH_RUNS; r++) {
         g_execucao = (unsigned int)(r + 1);
-        Folha *folhas = nullptr;
-        No *raiz = nullptr;
-        AssinaturaMSS *assinatura = nullptr;
-        BenchResult resultado;
+        liberar_contexto_mss(raiz, folhas);
+        raiz = nullptr;
+        folhas = nullptr;
         g_operacao = "GEN_KEYS_ARVORE";
         MEDIR(resultado, {
             folhas = (Folha *)calloc(MSS_BENCH_LEAVES, sizeof(Folha));
@@ -661,6 +780,17 @@ static void bench_mss() {
             }
         });
         printResultado("run", resultado);
+        delay(50);
+    }
+
+    avisarProximaEtapa("ASSINATURA");
+    for (int r = 0; r < BENCH_RUNS; r++) {
+        g_execucao = (unsigned int)(r + 1);
+        if (assinatura) {
+            liberarAssinatura(assinatura);
+            assinatura = nullptr;
+        }
+        if (folhas) folhas[0].usada = 0;
         g_operacao = "ASSINATURA";
         MEDIR(resultado, {
             assinatura = alocarAssinatura();
@@ -669,6 +799,12 @@ static void bench_mss() {
             }
         });
         printResultado("run", resultado);
+        delay(50);
+    }
+
+    avisarProximaEtapa("VERIFICACAO");
+    for (int r = 0; r < BENCH_RUNS; r++) {
+        g_execucao = (unsigned int)(r + 1);
         int valida = 0;
         g_operacao = "VERIFICACAO";
         MEDIR(resultado, {
@@ -676,10 +812,11 @@ static void bench_mss() {
         });
         printResultado("run", resultado);
         printValidacao(valida);
-        if (assinatura) liberarAssinatura(assinatura);
-        liberar_contexto_mss(raiz, folhas);
         delay(50);
     }
+
+    if (assinatura) liberarAssinatura(assinatura);
+    liberar_contexto_mss(raiz, folhas);
     g_execucao_compartilhada = false;
 }
 
@@ -788,28 +925,42 @@ static void bench_mss_legacy() {
 #if defined(BENCH_SPHINCS)
 
 static void bench_sphincs() {
+    SphincsSecretKey *sk = (SphincsSecretKey *)malloc(sizeof(SphincsSecretKey));
+    SphincsPublicKey *pk = (SphincsPublicKey *)malloc(sizeof(SphincsPublicKey));
+    SphincsSignature *sig = (SphincsSignature *)malloc(sizeof(SphincsSignature));
+    if (!sk || !pk || !sig) {
+        free(sig);
+        free(pk);
+        free(sk);
+        BenchOutputSerial.println("ERRO=FALHA_ALOCACAO");
+        return;
+    }
+
+    BenchResult resultado;
     g_execucao_compartilhada = true;
+
     for (int r = 0; r < BENCH_RUNS; r++) {
         g_execucao = (unsigned int)(r + 1);
-        SphincsSecretKey *sk = (SphincsSecretKey *)malloc(sizeof(SphincsSecretKey));
-        SphincsPublicKey *pk = (SphincsPublicKey *)malloc(sizeof(SphincsPublicKey));
-        SphincsSignature *sig = (SphincsSignature *)malloc(sizeof(SphincsSignature));
-        BenchResult resultado;
-        if (!sk || !pk || !sig) {
-            free(sig);
-            free(pk);
-            free(sk);
-            Serial.println("ERRO=FALHA_ALOCACAO");
-            break;
-        }
         g_operacao = "KEYGEN";
         MEDIR(resultado, { sphincs_keygen(pk, sk); });
         printResultado("run", resultado);
+        delay(50);
+    }
+
+    avisarProximaEtapa("ASSINATURA");
+    for (int r = 0; r < BENCH_RUNS; r++) {
+        g_execucao = (unsigned int)(r + 1);
         g_operacao = "ASSINATURA";
         MEDIR(resultado, {
             sphincs_sign(sig, (const unsigned char *)MENSAGEM_TESTE, strlen(MENSAGEM_TESTE), sk);
         });
         printResultado("run", resultado);
+        delay(50);
+    }
+
+    avisarProximaEtapa("VERIFICACAO");
+    for (int r = 0; r < BENCH_RUNS; r++) {
+        g_execucao = (unsigned int)(r + 1);
         int valida = 0;
         g_operacao = "VERIFICACAO";
         MEDIR(resultado, {
@@ -817,11 +968,12 @@ static void bench_sphincs() {
         });
         printResultado("run", resultado);
         printValidacao(valida);
-        free(sig);
-        free(pk);
-        free(sk);
         delay(50);
     }
+
+    free(sig);
+    free(pk);
+    free(sk);
     g_execucao_compartilhada = false;
 }
 
@@ -930,21 +1082,27 @@ void runBenchmark() {
 
 #if defined(BENCH_LOTS)
     BenchOutputSerial.println("ALGORITMO=LOTS");
+    sinalizarInicioGeracao();
     bench_lots();
 #elif defined(BENCH_WOTS)
     BenchOutputSerial.println("ALGORITMO=WOTS+");
+    sinalizarInicioGeracao();
     bench_wots();
 #elif defined(BENCH_HORS)
     BenchOutputSerial.println("ALGORITMO=HORS");
+    sinalizarInicioGeracao();
     bench_hors();
 #elif defined(BENCH_HORST)
     BenchOutputSerial.println("ALGORITMO=HORST");
+    sinalizarInicioGeracao();
     bench_horst();
 #elif defined(BENCH_MSS)
     BenchOutputSerial.println("ALGORITMO=MSS");
+    sinalizarInicioGeracao();
     bench_mss();
 #elif defined(BENCH_SPHINCS)
     BenchOutputSerial.println("ALGORITMO=SPHINCS");
+    sinalizarInicioGeracao();
     bench_sphincs();
 #endif
 }
@@ -965,6 +1123,10 @@ void setup() {
     pinMode(BUTTON_PIN, INPUT);
     pinMode(LED_RED_PIN, OUTPUT);
     pinMode(LED_GREEN_PIN, OUTPUT);
+    pinMode(LOGGER_SIGNAL_PIN, OUTPUT);
+    pinMode(LOGGER_PHASE_SIGNAL_PIN, OUTPUT);
+    digitalWrite(LOGGER_SIGNAL_PIN, LOW);
+    digitalWrite(LOGGER_PHASE_SIGNAL_PIN, LOW);
 
     analogWrite(LED_RED_PIN, LED_RED_BRIGHTNESS); // Aguardando o botao
     analogWrite(LED_GREEN_PIN, 0);
@@ -995,7 +1157,13 @@ void loop() {
         analogWrite(LED_RED_PIN, 0);                  // Desliga LED vermelho
         analogWrite(LED_GREEN_PIN, LED_GREEN_BRIGHTNESS); // Benchmark rodando
 
+        digitalWrite(LOGGER_SIGNAL_PIN, HIGH);
+        BenchOutputSerial.println("LEITOR_CORRENTE=INICIANDO");
+        delay(LOGGER_SETTLE_TIME_MS);
         runBenchmark();
+        delay(LOGGER_SETTLE_TIME_MS);
+        digitalWrite(LOGGER_SIGNAL_PIN, LOW);
+        BenchOutputSerial.println("LEITOR_CORRENTE=FINALIZADO");
 
         analogWrite(LED_RED_PIN, LED_RED_BRIGHTNESS); // Concluido/ocioso
         analogWrite(LED_GREEN_PIN, 0);

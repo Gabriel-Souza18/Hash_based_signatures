@@ -144,6 +144,7 @@ static int executarTransmissor(struct mosquitto *mosq) {
         if (mosquitto_publish(mosq, NULL, "estat/pc", (int)strlen(json), json, 1, false)
             != MOSQ_ERR_SUCCESS)
             fprintf(stderr, "[HORS] Falha ao publicar metricas.\n");
+        mosquitto_loop(mosq, 200, 1);  // Garante o envio antes de encerrar
 
         free(pacote);
         free(mensagem);

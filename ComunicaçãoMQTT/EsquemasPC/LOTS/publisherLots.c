@@ -7,6 +7,7 @@
 #include <mosquitto.h>
 #include <sodium.h>
 #include <signal.h>
+#include <time.h>
 
 #define BROKER_ADDRESS "localhost"
 #define BROKER_PORT 1883
@@ -128,8 +129,13 @@ int executar_transmissor(struct mosquitto *mosq) {
     printf("[LOTS] Gerando par de chaves LOTS para o publicador...\n");
     SecretKeys *sKeys = malloc_Skeys();
     PublicKeys *pKeys = malloc_Pkeys();
+    sha256_reset_counter();
+    clock_t inicio_keygen = clock();
     generateSecretKeys(sKeys);
     generatePublicKeys(pKeys, sKeys);
+    clock_t fim_keygen = clock();
+    uint32_t tempo_keygen_us = (uint32_t)(((double)(fim_keygen - inicio_keygen) / CLOCKS_PER_SEC) * 1000000.0);
+    unsigned long long hashes_keygen = sha256_get_counter();
 
     const char *caminhoPkey = "publicKeys.txt";
     FILE *arquivoPkey = fopen(caminhoPkey, "wb");
@@ -158,7 +164,12 @@ int executar_transmissor(struct mosquitto *mosq) {
             sha256_bytes(mensagem, strlen(mensagem), msgHash);
 
             uint8_t assinatura[256][KEY_SIZE];
+            sha256_reset_counter();
+            clock_t inicio_sign = clock();
             assinarMSG(msgHash, sKeys, assinatura);
+            clock_t fim_sign = clock();
+            uint32_t tempo_sign_us = (uint32_t)(((double)(fim_sign - inicio_sign) / CLOCKS_PER_SEC) * 1000000.0);
+            unsigned long long hashes_sign = sha256_get_counter();
             printf("[LOTS] Mensagem assinada! (Assinatura: %d bytes)\n", 256 * KEY_SIZE);
 
             size_t tamanho_pacote = 0;
@@ -175,6 +186,20 @@ int executar_transmissor(struct mosquitto *mosq) {
             } else {
                 fprintf(stderr, "Erro ao criar pacote para envio.\n");
             }
+
+            char metricas_json[384];
+            snprintf(metricas_json, sizeof(metricas_json),
+                     "{\"dispositivo\":\"PC\",\"algoritmo\":\"LOTS\",\"operacao\":\"assinatura\","
+                     "\"tempo_keygen_us\":%u,\"tempo_assinatura_us\":%u,"
+                     "\"numero_hashes\":%llu,\"tamanho_pkey_bytes\":%u,"
+                     "\"tamanho_assinatura_bytes\":%u}",
+                     tempo_keygen_us, tempo_sign_us, hashes_keygen + hashes_sign,
+                     (unsigned int)sizeof(PublicKeys), (unsigned int)(256 * KEY_SIZE));
+            if (mosquitto_publish(mosq, NULL, "estat/pc", (int)strlen(metricas_json),
+                                  metricas_json, 1, false) != MOSQ_ERR_SUCCESS)
+                fprintf(stderr, "[LOTS] Erro ao publicar metricas em estat/pc.\n");
+            mosquitto_loop(mosq, 200, 1);  // Garante o envio antes de encerrar
+
             printf("\n");
         }
         free(mensagem);

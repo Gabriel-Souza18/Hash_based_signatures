@@ -1,4 +1,5 @@
-LOTS/keys.c.o: /home/gabriel/Documentos/Hash_based_signatures/LOTS/keys.c \
+/home/gabriel/Documentos/Hash_based_signatures/ComunicaçãoMQTT/EsquemasESP/LOTS/LOTS/keys.c.o: \
+ /home/gabriel/Documentos/Hash_based_signatures/LOTS/keys.c \
  /home/gabriel/Documentos/Hash_based_signatures/LOTS/keys.h \
  /home/gabriel/Documentos/Hash_based_signatures/LOTS/../SHA256/sha256.h \
  /home/gabriel/.platformio/packages/framework-arduinoespressif32/tools/sdk/esp32/include/libsodium/libsodium/src/libsodium/include/sodium.h \

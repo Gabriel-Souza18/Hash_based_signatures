@@ -180,6 +180,8 @@ static int executarTransmissor(struct mosquitto *mosq) {
         AssinaturaMSS *assinatura = folhas ? alocarAssinatura() : NULL;
         No *raiz = NULL;
         uint8_t *wire = NULL, *pacote = NULL;
+        uint32_t tempo_keygen_us = 0, tempo_sign_us = 0;
+        unsigned long long hashes_keygen = 0, hashes_sign = 0;
         if (!folhas || !assinatura) {
             fprintf(stderr, "[MSS] Falha ao alocar contexto.\n");
             free(folhas); free(assinatura); free(mensagem); continue;
@@ -188,14 +190,24 @@ static int executarTransmissor(struct mosquitto *mosq) {
             folhas[i].Skeys = mallocSkeys();
             folhas[i].Pkeys = mallocPkeys();
         }
+        sha256_reset_counter();
+        clock_t inicio_keygen = clock();
         criarFolhas(folhas, NUM_FOLHAS);
         raiz = mssTree(folhas);
+        clock_t fim_keygen = clock();
+        tempo_keygen_us = (uint32_t)(((double)(fim_keygen - inicio_keygen) / CLOCKS_PER_SEC) * 1000000.0);
+        hashes_keygen = sha256_get_counter();
         if (!raiz) {
             fprintf(stderr, "[MSS] Falha ao gerar arvore.\n");
             liberarAssinatura(assinatura); liberarContextoMss(NULL, folhas);
             free(mensagem); continue;
         }
+        sha256_reset_counter();
+        clock_t inicio_sign = clock();
         criarAssinatura(assinatura, raiz, &folhas[0], 0, NUM_FOLHAS, mensagem);
+        clock_t fim_sign = clock();
+        tempo_sign_us = (uint32_t)(((double)(fim_sign - inicio_sign) / CLOCKS_PER_SEC) * 1000000.0);
+        hashes_sign = sha256_get_counter();
         wire = (uint8_t *)malloc(MSS_WIRE_SIZE);
         size_t pacote_tamanho = 0;
         if (wire && serializarAssinatura(assinatura, wire, MSS_WIRE_SIZE))
@@ -207,6 +219,20 @@ static int executarTransmissor(struct mosquitto *mosq) {
             if (rc != MOSQ_ERR_SUCCESS)
                 fprintf(stderr, "[MSS] Falha ao publicar: %s\n", mosquitto_strerror(rc));
         }
+
+        char metricas_json[384];
+        snprintf(metricas_json, sizeof(metricas_json),
+                 "{\"dispositivo\":\"PC\",\"algoritmo\":\"MSS\",\"operacao\":\"assinatura\","
+                 "\"tempo_keygen_us\":%u,\"tempo_assinatura_us\":%u,"
+                 "\"numero_hashes\":%llu,\"tamanho_pkey_bytes\":32,"
+                 "\"tamanho_assinatura_bytes\":%u}",
+                 tempo_keygen_us, tempo_sign_us, hashes_keygen + hashes_sign,
+                 (unsigned int)MSS_WIRE_SIZE);
+        if (mosquitto_publish(mosq, NULL, "estat/pc", (int)strlen(metricas_json),
+                              metricas_json, 1, false) != MOSQ_ERR_SUCCESS)
+            fprintf(stderr, "[MSS] Erro ao publicar metricas em estat/pc.\n");
+        mosquitto_loop(mosq, 200, 1);  // Garante o envio antes de encerrar
+
         free(pacote); free(wire);
         liberarAssinatura(assinatura);
         liberarContextoMss(raiz, folhas);
@@ -216,6 +242,7 @@ static int executarTransmissor(struct mosquitto *mosq) {
 }
 
 int main(int argc, char **argv) {
+    printf("Iniciado MSS\n");
     bool receptor = !(argc > 1 && (!strcmp(argv[1], "--send") ||
                                    !strcmp(argv[1], "-s") || !strcmp(argv[1], "send")));
     if (sodium_init() < 0) return 1;

@@ -8,7 +8,7 @@
 // Configuração da Rede e Broker
 const char* ssid = "Gabriel";
 const char* password = "@tamara12";
-const char* broker = "10.245.80.109"; // IP do PC rodando o broker Mosquitto
+const char* broker = "192.168.3.105"; // IP do PC rodando o broker Mosquitto
 const int porta = 1883;
 
 // Pinos de hardware
@@ -17,6 +17,10 @@ const int porta = 1883;
 const int BOTAO_PIN    = 34; // Botão: 3V3 → P34 (pull-down externo necessário)
 const int LED_VERDE    = 14; // LED verde: acende ~500ms ao enviar com sucesso
 const int LED_VERMELHO = 12; // LED vermelho: acende ~500ms em caso de erro
+// Mesmo esquema do BENCH_ESP: GPIO27 em HIGH inicia a gravação no leitor
+// INA226 e LOW finaliza. A fiação entre as ESPs permanece a mesma.
+const int SINAL_INA = 27;
+const unsigned long INA_SETTLE_MS = 5000; // Espera para o INA estabilizar
 
 const char* TOPICO_ENVIAR = "lots/esp_to_pc";
 const char* MENSAGEM_PADRAO = "Mensagem pré-pronta assinada pelo ESP32 (LOTS)";
@@ -212,6 +216,18 @@ void reconectar() {
     }
 }
 
+// Espera mantendo o MQTT ativo (as esperas do INA são de 5 s cada).
+void aguardarComMqtt(unsigned long duracao_ms) {
+    unsigned long inicio = millis();
+    while (millis() - inicio < duracao_ms) {
+        if (!client.connected()) {
+            reconectar();
+        }
+        client.loop();
+        delay(10);
+    }
+}
+
 void setup() {
     WRITE_PERI_REG(RTC_CNTL_BROWN_OUT_REG, 0); // Desabilita o detector de Brownout
     Serial.begin(115200);
@@ -222,6 +238,8 @@ void setup() {
     pinMode(BOTAO_PIN, INPUT);       // GPIO34: input-only, pull-down externo
     pinMode(LED_VERDE, OUTPUT);
     pinMode(LED_VERMELHO, OUTPUT);
+    pinMode(SINAL_INA, OUTPUT);
+    digitalWrite(SINAL_INA, LOW);    // Garante o INA parado no boot
 
     // Inicializa libsodium na ESP32 (usado por generateSecretKeys)
     if (sodium_init() < 0) {
@@ -262,8 +280,20 @@ void loop() {
 
     if (botao_atual && botao_anterior && (millis() - t_borda >= 50)) {
         // Botão mantido HIGH por 50ms — disparo confirmado
-        Serial.println("[LOTS] Botao pressionado — iniciando assinatura e envio...");
+        Serial.println("[LOTS] Botao pressionado — iniciando gravacao INA...");
+
+        // Mesmo fluxo do BENCH_ESP: HIGH, espera 5 s, executa, espera 5 s, LOW.
+        digitalWrite(SINAL_INA, HIGH);
+        Serial.println("LEITOR_CORRENTE=INICIANDO");
+        aguardarComMqtt(INA_SETTLE_MS);
+
         gerarEEnviarAssinaturaLOTS();
+
+        // Mantém a gravação por mais 5 s para capturar o final da operação.
+        aguardarComMqtt(INA_SETTLE_MS);
+        digitalWrite(SINAL_INA, LOW);
+        Serial.println("LEITOR_CORRENTE=FINALIZADO");
+
         // Aguarda soltar o botão para evitar múltiplos disparos
         while (digitalRead(BOTAO_PIN) == HIGH) {
             client.loop();

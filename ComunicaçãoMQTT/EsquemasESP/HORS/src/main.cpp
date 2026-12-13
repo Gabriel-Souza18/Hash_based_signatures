@@ -20,6 +20,10 @@ const int porta = 1883;
 const int BOTAO_PIN = 34;
 const int LED_VERDE = 14;
 const int LED_VERMELHO = 12;
+// Mesmo esquema do BENCH_ESP: GPIO27 em HIGH inicia a gravação no leitor
+// INA226 e LOW finaliza. A fiação entre as ESPs permanece a mesma.
+const int SINAL_INA = 27;
+const unsigned long INA_SETTLE_MS = 5000;
 const char *TOPICO_ENVIAR = "hors/esp_to_pc";
 const char *MENSAGEM_PADRAO = "Mensagem assinada pelo ESP32 (HORS)";
 
@@ -148,12 +152,24 @@ static void reconectar() {
     }
 }
 
+// Espera mantendo o MQTT ativo (as esperas do INA são de 5 s cada).
+static void aguardarComMqtt(unsigned long duracao_ms) {
+    unsigned long inicio = millis();
+    while (millis() - inicio < duracao_ms) {
+        if (!client.connected()) reconectar();
+        client.loop();
+        delay(10);
+    }
+}
+
 void setup() {
     WRITE_PERI_REG(RTC_CNTL_BROWN_OUT_REG, 0);
     Serial.begin(115200);
     pinMode(BOTAO_PIN, INPUT);
     pinMode(LED_VERDE, OUTPUT);
     pinMode(LED_VERMELHO, OUTPUT);
+    pinMode(SINAL_INA, OUTPUT);
+    digitalWrite(SINAL_INA, LOW);
     Serial.println("\n===== Inicializando publisher HORS =====");
     Serial.println("[HORS] GPIO34 requer resistor externo de 10k para GND.");
     WiFi.begin(ssid, password);
@@ -179,8 +195,16 @@ void loop() {
         Serial.println("[HORS] Botao pressionado; iniciando debounce.");
     }
     if (atual && anterior && !aguardando_liberacao && millis() - borda >= 50) {
-        Serial.println("[HORS] Debounce confirmado; iniciando assinatura.");
+        Serial.println("[HORS] Debounce confirmado; iniciando gravacao INA.");
+        digitalWrite(SINAL_INA, HIGH);
+        Serial.println("LEITOR_CORRENTE=INICIANDO");
+        aguardarComMqtt(INA_SETTLE_MS);
+
         gerarEEnviar();
+
+        aguardarComMqtt(INA_SETTLE_MS);
+        digitalWrite(SINAL_INA, LOW);
+        Serial.println("LEITOR_CORRENTE=FINALIZADO");
         aguardando_liberacao = true;
     }
     if (aguardando_liberacao && !atual) {

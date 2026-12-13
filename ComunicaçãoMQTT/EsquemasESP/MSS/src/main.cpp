@@ -19,6 +19,10 @@ const int porta = 1883;
 const int BOTAO_PIN = 34;
 const int LED_VERDE = 14;
 const int LED_VERMELHO = 12;
+// Mesmo esquema do BENCH_ESP: GPIO27 em HIGH inicia a gravação no leitor
+// INA226 e LOW finaliza. A fiação entre as ESPs permanece a mesma.
+const int SINAL_INA = 27;
+const unsigned long INA_SETTLE_MS = 5000;
 const char *TOPICO_ENVIAR = "mss/esp_to_pc";
 const char *MENSAGEM_PADRAO = "Mensagem assinada pelo ESP32 (MSS)";
 
@@ -133,7 +137,9 @@ static bool gerarEEnviar() {
     AssinaturaMSS *assinatura = folhas ? alocarAssinatura() : NULL;
     uint8_t *wire = NULL, *pacote = NULL;
     size_t pacote_size = 0;
-    uint32_t tempo = 0;
+    uint32_t tempo_keygen = 0;
+    uint32_t tempo_assinatura = 0;
+    uint32_t inicio_assinatura = 0;
     uint32_t ram = 0;
     char metricas[320];
     bool enviado = false;
@@ -155,6 +161,7 @@ static bool gerarEEnviar() {
     criarFolhas(folhas, NUM_FOLHAS);
     Serial.printf("[MSS] Folhas geradas. Heap atual: %u bytes.\n", ESP.getFreeHeap());
     raiz = mssTree(folhas);
+    tempo_keygen = micros() - inicio;
     if (!raiz) {
         Serial.println("[MSS][ERRO] Falha ao construir a arvore.");
         goto cleanup;
@@ -165,7 +172,9 @@ static bool gerarEEnviar() {
         Serial.print(raiz->hash[i], HEX);
     }
     Serial.println();
+    inicio_assinatura = micros();
     criarAssinatura(assinatura, raiz, &folhas[0], 0, NUM_FOLHAS, (char *)MENSAGEM_PADRAO);
+    tempo_assinatura = micros() - inicio_assinatura;
     Serial.printf("[MSS] Assinatura criada. Caminho de autenticacao: %d niveis.\n",
                   assinatura->tamanhoCaminho);
     wire = (uint8_t *)malloc(MSS_WIRE_SIZE);
@@ -182,13 +191,12 @@ static bool gerarEEnviar() {
     }
     Serial.printf("[MSS] Pacote MQTT pronto: %u bytes.\n", (unsigned int)pacote_size);
 
-    tempo = micros() - inicio;
     ram = heap_antes > ESP.getFreeHeap() ? heap_antes - ESP.getFreeHeap() : 0;
     snprintf(metricas, sizeof(metricas),
              "{\"dispositivo\":\"ESP32\",\"algoritmo\":\"MSS\",\"operacao\":\"assinatura\","
              "\"tempo_keygen_us\":%u,\"tempo_assinatura_us\":%u,\"numero_hashes\":%llu,"
              "\"tamanho_pkey_bytes\":32,\"tamanho_assinatura_bytes\":%u,\"uso_ram_bytes\":%u}",
-             tempo, 0U, sha256_get_counter(), (unsigned int)MSS_WIRE_SIZE, ram);
+             tempo_keygen, tempo_assinatura, sha256_get_counter(), (unsigned int)MSS_WIRE_SIZE, ram);
     Serial.printf("[MSS] Metricas: %s\n", metricas);
     if (!client.publish("estat/esp", metricas)) {
         Serial.println("[MSS][ERRO] Falha ao publicar metricas em estat/esp.");
@@ -230,12 +238,24 @@ static void reconectar() {
     }
 }
 
+// Espera mantendo o MQTT ativo (as esperas do INA são de 5 s cada).
+static void aguardarComMqtt(unsigned long duracao_ms) {
+    unsigned long inicio = millis();
+    while (millis() - inicio < duracao_ms) {
+        if (!client.connected()) reconectar();
+        client.loop();
+        delay(10);
+    }
+}
+
 void setup() {
     WRITE_PERI_REG(RTC_CNTL_BROWN_OUT_REG, 0);
     Serial.begin(115200);
     pinMode(BOTAO_PIN, INPUT);
     pinMode(LED_VERDE, OUTPUT);
     pinMode(LED_VERMELHO, OUTPUT);
+    pinMode(SINAL_INA, OUTPUT);
+    digitalWrite(SINAL_INA, LOW);
     Serial.println();
     Serial.println("===== Inicializando publisher MSS =====");
     Serial.printf("[MSS] MQTT_MAX_PACKET_SIZE esperado: %u bytes.\n",
@@ -278,8 +298,16 @@ void loop() {
         Serial.println("[MSS] Botao pressionado; iniciando debounce.");
     }
     if (atual && anterior && !aguardando_liberacao && millis() - borda >= 50) {
-        Serial.println("[MSS] Debounce confirmado; iniciando operacao.");
+        Serial.println("[MSS] Debounce confirmado; iniciando gravacao INA.");
+        digitalWrite(SINAL_INA, HIGH);
+        Serial.println("LEITOR_CORRENTE=INICIANDO");
+        aguardarComMqtt(INA_SETTLE_MS);
+
         gerarEEnviar();
+
+        aguardarComMqtt(INA_SETTLE_MS);
+        digitalWrite(SINAL_INA, LOW);
+        Serial.println("LEITOR_CORRENTE=FINALIZADO");
         aguardando_liberacao = true;
     }
     if (aguardando_liberacao && !atual) {

@@ -18,21 +18,42 @@ O código presente no diretório `Teste placa/`:
 
 ---
 
-## Esquemas (`Esquemas/`)
+## Esquemas (`EsquemasESP/`)
 
-Contém as implementações da comunicação MQTT integradas com cada algoritmo de assinatura. Cada subpasta é um projeto PlatformIO independente para a ESP32.
+Contém as implementações da comunicação MQTT integradas com cada algoritmo de assinatura. Cada subpasta é um projeto PlatformIO independente para a ESP32. Cada esquema possui dois papéis:
+
+- **Remetente** (`<esquema>/src/main.cpp`): assina uma mensagem ao pressionar o botão e publica o pacote no tópico `<esquema>/esp_to_pc`.
+- **Destinatário** (`<esquema>/destinatario/`): projeto PlatformIO separado que se inscreve no tópico `<esquema>`, verifica a assinatura recebida e publica as métricas em `estat/esp`.
 
 ```
-Esquemas/
-├── LOTS/       ← Lamport OTS (implementado)
-├── WOTS/       ← Winternitz OTS (base)
-├── HORS/       ← Hash to Obtain Random Subset (publisher PC + publisher ESP32)
-├── HORST/      ← HORS with Trees (base)
-├── MSS/        ← Merkle Signature Scheme (publisher PC + publisher ESP32)
-└── SPHINCS/    ← SPHINCS (base)
+EsquemasESP/
+├── LOTS/          ← Lamport OTS (implementado)
+│   └── destinatario/   ← verificador LOTS
+├── WOTS/          ← Winternitz OTS (implementado)
+│   └── destinatario/   ← verificador WOTS
+├── HORS/          ← Hash to Obtain Random Subset (implementado)
+│   └── destinatario/   ← verificador HORS
+├── HORST/         ← HORS with Trees (implementado)
+│   └── destinatario/   ← verificador HORST
+├── MSS/           ← Merkle Signature Scheme (implementado)
+│   └── destinatario/   ← verificador MSS
+└── SPHINCS/       ← SPHINCS (implementado)
+    └── destinatario/   ← verificador SPHINCS
 ```
 
-> Pastas marcadas como **(base)** contêm apenas o projeto mínimo copiado de `Teste placa/`, sem implementação do algoritmo ainda.
+Todos os algoritmos estão implementados tanto no papel de **remetente** (assinatura) quanto de **destinatário** (verificação).
+
+### Destinatários (verificadores)
+
+Cada pasta `destinatario/` é um projeto PlatformIO independente que roda na ESP32 o papel de **verificador**:
+
+- Inscreve-se no tópico `<esquema>` (ex.: `lots`, `wots`, `hors`, `horst`, `mss`, `sphincs`).
+- Desempacota o pacote binário `[tam_msg][msg][tam_pk][pk][tam_sig][sig]`.
+- Verifica a assinatura, mede tempo de verificação, número de hashes SHA-256 e uso de RAM.
+- Pisca o LED verde (assinatura válida) ou vermelho (inválida).
+- Publica o JSON de métricas no tópico `estat/esp`.
+
+> Os `destinatario/` ficam um nível mais fundo que os remetentes (`<esquema>/destinatario/src/`), portanto seus `platformio.ini` usam um `../` a mais nos caminhos de `build_src_filter` e `-I` (5 e 4 níveis, respectivamente).
 
 ### MSS com métricas
 
@@ -85,6 +106,119 @@ pio device monitor
 O publisher da ESP32 assina a mensagem ao pressionar o botão e publica em
 `hors/esp_to_pc`. As métricas são enviadas para `estat/esp`; o receptor PC
 publica os dados de verificação em `estat/pc`.
+
+### HORST com métricas
+
+O HORST usa `HORST_T=1024`, `HORST_K=26` e `HORST_H=10`. A chave pública tem 32
+bytes (raiz da árvore) e a assinatura tem `26 × (32 + 10×32) = 9.152` bytes,
+portanto o projeto usa `MQTT_MAX_PACKET_SIZE=20000`.
+
+```bash
+# ESP32 remetente: assina e publica em horst/esp_to_pc
+cd ComunicaçãoMQTT/EsquemasESP/HORST
+pio run --target upload
+pio device monitor
+
+# ESP32 destinatário: verifica e publica métricas em estat/esp
+cd ComunicaçãoMQTT/EsquemasESP/HORST/destinatario
+pio run --target upload
+pio device monitor
+```
+
+Também há o verificador no PC, que fecha o fluxo ESP32 → PC:
+
+```bash
+# PC: recebe horst/esp_to_pc, verifica e publica estat/pc
+cd ComunicaçãoMQTT/EsquemasPC/HORST
+make
+./publisherHorst
+```
+
+E o modo transmissor, para o fluxo PC → ESP32:
+
+```bash
+# PC: assina e publica em horst (a ESP destinatária verifica)
+./publisherHorst --send
+```
+
+### Acionamento do leitor INA226 nos remetentes
+
+Os remetentes LOTS, WOTS, HORS, HORST, MSS e SPHINCS usam o mesmo esquema do
+`BENCH_ESP` para delimitar a gravação do leitor INA226:
+
+1. ao confirmar o botão, o GPIO27 vai para **HIGH**;
+2. aguarda **5 s** para o leitor estabilizar;
+3. executa geração de chaves, assinatura e publicação;
+4. aguarda mais **5 s**;
+5. coloca o GPIO27 em **LOW**, encerrando a gravação.
+
+A fiação é a mesma do benchmark: GPIO27 do remetente → GPIO27 do leitor INA226,
+com GND comum.
+
+### SPHINCS com métricas
+
+O SPHINCS usa `SPHINCS_N=32`, `SPHINCS_D=12`, `SPHINCS_H=60` e `HORST_T=1024`.
+A assinatura tem 36.840 bytes, portanto o projeto usa `MQTT_MAX_PACKET_SIZE=41000`.
+
+Como a verificação do SPHINCS exige a `SK_seed` global além da chave pública, o
+remetente transporta um *bundle* de 96 bytes como "chave pública":
+`[SphincsPublicKey (root + PK_seed) 64B][SK_seed 32B]`.
+
+```bash
+# ESP32 remetente: assina e publica em sphincs/esp_to_pc
+cd ComunicaçãoMQTT/EsquemasESP/SPHINCS
+pio run --target upload
+pio device monitor
+
+# ESP32 destinatário: verifica e publica métricas em estat/esp
+cd ComunicaçãoMQTT/EsquemasESP/SPHINCS/destinatario
+pio run --target upload
+pio device monitor
+```
+
+> O `sphincs.c` inclui `<openssl/evp.h>`, indisponível no Arduino para ESP32. Os
+> projetos SPHINCS (remetente e destinatário) contêm um shim local em
+> `src/openssl/evp.h` (baseado em mbedtls) que fornece `EVP_Digest`,
+> `EVP_sha256` e `EVP_sha512`.
+
+> **Pilha na assinatura:** `sphincs_sign()` aloca ~32 KB de pilha
+> (`horst_skeys[HORST_T][HORST_N]`), muito acima dos 8 KB da tarefa padrão do
+> Arduino. Por isso o remetente executa `sphincs_keygen`/`sphincs_sign` em uma
+> tarefa FreeRTOS dedicada com 48 KB de pilha (`SPHINCS_STACK_ASSINATURA` em
+> `SPHINCS/src/main.cpp`) e aguarda a conclusão por semáforo antes de publicar.
+
+O PC também tem publisher e verificador SPHINCS:
+
+```bash
+# PC: verificador (recebe sphincs/esp_to_pc e publica estat/pc)
+cd ComunicaçãoMQTT/EsquemasPC/SPHINCS
+make
+./publisherSphincs
+
+# PC: transmissor (assina e publica em sphincs; a ESP destinatária verifica)
+./publisherSphincs --send
+```
+
+### Testes com a ESP como receptora (PC → ESP)
+
+Para cada algoritmo, grave o firmware `<ALGO>/destinatario` na ESP32, mantenha
+um único `logger.py` rodando e execute o publisher PC correspondente com
+`--send`. O publisher publica o pacote em `<algoritmo>` e as métricas de
+assinatura em `estat/pc`; a ESP publica a verificação em `estat/esp`.
+
+| Algoritmo | Firmware ESP32 | Comando no PC |
+| :--- | :--- | :--- |
+| LOTS | `EsquemasESP/LOTS/destinatario` | `./publisherLots --send` |
+| WOTS+ | `EsquemasESP/WOTS/destinatario` | `./publisherWots --send` |
+| HORS | `EsquemasESP/HORS/destinatario` | `./publisherHors --send` |
+| HORST | `EsquemasESP/HORST/destinatario` | `./publisherHorst --send` |
+| MSS | `EsquemasESP/MSS/destinatario` | `./publisherMss --send` |
+| SPHINCS | `EsquemasESP/SPHINCS/destinatario` | `./publisherSphincs --send` |
+
+Cada comando fica no diretório `EsquemasPC/<ALGO>`. Digite a mensagem, pressione
+Enter e aguarde a verificação na serial da ESP (`ASSINATURA VALIDA`). O JSON
+consolidado fica em `logs/<algoritmo>_<data>.json` com `pc.operacao=assinatura`
+e `esp.operacao=verificacao`.
 
 ---
 
@@ -168,24 +302,25 @@ Exemplo: `lots_20260803_201500.json`
 
 
 ## BENCH 
-pio run -e esp32dev_bench_lots -t upload
-pio device monitor -b 115200
+pio run -e esp32dev_bench_lots -t upload -p /dev/ttyUSB1
+pio device monitor -b 115200 -p /dev/ttyUSB1
 
-pio run -e esp32dev_bench_wots -t upload
-pio device monitor -b 115200
+pio run -e esp32dev_bench_wots -t upload -p /dev/ttyUSB1
+pio device monitor -b 115200 -p /dev/ttyUSB1
 
-pio run -e esp32dev_bench_hors -t upload
-pio device monitor -b 115200
+pio run -e esp32dev_bench_hors -t upload -p /dev/ttyUSB1
+pio device monitor -b 115200 -p /dev/ttyUSB1
 
-pio run -e esp32dev_bench_horst -t upload
-pio device monitor -b 115200
+pio run -e esp32dev_bench_horst -t upload -p /dev/ttyUSB1
+pio device monitor -b 115200 -p /dev/ttyUSB1
 
-pio run -e esp32dev_bench_mss -t upload
-pio device monitor -b 115200
+pio run -e esp32dev_bench_mss -t upload -p /dev/ttyUSB1
+pio device monitor -b 115200 -p /dev/ttyUSB1
 
-pio run -e esp32dev_bench_sphincs -t upload
-pio device monitor -b 115200
+pio run -e esp32dev_bench_sphincs -t upload -p /dev/ttyUSB1
+pio device monitor -b 115200 -p /dev/ttyUSB1
 
-pio run -t upload
-pio device monitor -b 115200
+pio run -t upload -p /dev/ttyUSB0
+pio device monitor -b 115200 -p /dev/ttyUSB0
 
+pio run -t upload -t monitor -p /dev/ttyUSB1

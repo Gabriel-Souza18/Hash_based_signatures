@@ -161,6 +161,8 @@ int executar_receptor(struct mosquitto *mosq) {
 // Modo Transmissor: lê mensagens do teclado, assina e envia para a ESP32
 int executar_transmissor(struct mosquitto *mosq) {
     printf("[WOTS] Inicializando seeds...\n");
+    sha256_reset_counter();
+    clock_t inicio_keygen = clock();
     initializeSeeds();
 
     printf("[WOTS] Gerando chaves secretas (SK)...\n");
@@ -170,6 +172,9 @@ int executar_transmissor(struct mosquitto *mosq) {
     printf("[WOTS] Gerando chaves publicas (PK)...\n");
     PublicKeys *pKeys = mallocPkeys();
     generatePKeys(pKeys, sKeys);
+    clock_t fim_keygen = clock();
+    uint32_t tempo_keygen_us = (uint32_t)(((double)(fim_keygen - inicio_keygen) / CLOCKS_PER_SEC) * 1000000.0);
+    unsigned long long hashes_keygen = sha256_get_counter();
 
     printf("Digite as mensagens para assinar e enviar para a placa (Enter = enviar, Ctrl+D = sair):\n");
 
@@ -191,7 +196,12 @@ int executar_transmissor(struct mosquitto *mosq) {
         sha256_bytes(mensagem, strlen(mensagem), msgHash);
 
         Assinatura *assinatura = mallocAssinatura();
+        sha256_reset_counter();
+        clock_t inicio_sign = clock();
         assinarMensagem(msgHash, assinatura, sKeys);
+        clock_t fim_sign = clock();
+        uint32_t tempo_sign_us = (uint32_t)(((double)(fim_sign - inicio_sign) / CLOCKS_PER_SEC) * 1000000.0);
+        unsigned long long hashes_sign = sha256_get_counter();
         printf("[WOTS] Assinado com sucesso!\n");
 
         size_t tamanho_pkey_bundle = 2 * WOTS_N + sizeof(PublicKeys);
@@ -226,6 +236,20 @@ int executar_transmissor(struct mosquitto *mosq) {
         } else {
             fprintf(stderr, "Erro ao empacotar dados.\n");
         }
+
+        char metricas_json[384];
+        snprintf(metricas_json, sizeof(metricas_json),
+                 "{\"dispositivo\":\"PC\",\"algoritmo\":\"WOTS\",\"operacao\":\"assinatura\","
+                 "\"tempo_keygen_us\":%u,\"tempo_assinatura_us\":%u,"
+                 "\"numero_hashes\":%llu,\"tamanho_pkey_bytes\":%u,"
+                 "\"tamanho_assinatura_bytes\":%u}",
+                 tempo_keygen_us, tempo_sign_us, hashes_keygen + hashes_sign,
+                 (unsigned int)(2 * WOTS_N + sizeof(PublicKeys)),
+                 (unsigned int)sizeof(Assinatura));
+        if (mosquitto_publish(mosq, NULL, "estat/pc", (int)strlen(metricas_json),
+                              metricas_json, 1, false) != MOSQ_ERR_SUCCESS)
+            fprintf(stderr, "[WOTS] Erro ao publicar metricas em estat/pc.\n");
+        mosquitto_loop(mosq, 200, 1);  // Garante o envio antes de encerrar
 
         free(assinatura);
         free(mensagem);

@@ -8,29 +8,78 @@ Serial.
 
 - ESP32 Dev Module (`esp32dev`);
 - PlatformIO instalado;
-- Cabo USB para upload e monitoramento;
+- Cabo USB para alimentar a ESP32, gravar a firmware e monitorar a Serial;
 - Botão ligado ao GPIO34;
 - Resistor externo de aproximadamente 10 kΩ entre GPIO34 e GND.
+- ESP32 do leitor INA226 conectada aos GPIOs 27 e 26 do benchmark e ao GND comum.
 
-O GPIO34 é somente entrada e não possui pull-up/pull-down interno. Use um
-resistor externo de 10 kΩ entre GPIO34 e GND, e faça o botão aplicar 3,3 V ao
-GPIO34 quando pressionado. Sem esse resistor, o pino fica flutuante e pode ser
-interpretado como permanentemente pressionado.
+## Como ligar a ESP32
 
-## Fluxo pelo botão
+1. Com a placa desligada, conecte um resistor de aproximadamente 10 kΩ entre
+   **GPIO34** e **GND**. Esse resistor mantém o botão desligado em nível LOW.
+2. Conecte um terminal do botão ao pino **3V3** da ESP32 e o outro terminal ao
+   **GPIO34**. Ao pressionar o botão, o GPIO34 recebe 3,3 V.
+3. Conecte a ESP32 ao computador por um cabo USB de dados. A USB alimenta a
+   placa e também permite gravar a firmware e abrir o monitor Serial.
+4. Se for usar o leitor INA226 em outra ESP32, conecte:
+   - **GPIO27 do benchmark ao GPIO27 da leitora**: inicia e encerra a gravação;
+   - **GPIO26 do benchmark ao GPIO26 da leitora**: registra as mudanças de fase;
+   - **GND a GND** entre as duas placas.
+5. Alimente a ESP32 leitora e o circuito INA226 conforme a montagem do leitor.
+   As duas ESP32 podem ser alimentadas por USB; mantenha o GND comum entre
+   elas.
+6. Ligue primeiro a ESP32 leitora e aguarde ela terminar a inicialização;
+   depois inicie o benchmark pelo botão.
 
-O botão continua ativo em todos os ambientes:
+O GPIO34 é somente entrada e não possui pull-up/pull-down interno, por isso o
+resistor externo é necessário. Não conecte 5 V ao GPIO34, GPIO26, GPIO27 ou ao
+pino 3V3. O GPIO27 é um sinal lógico: HIGH inicia a coleta do leitor e LOW a
+encerra. O GPIO26 envia um pulso a cada início de fase.
+
+## Fluxo pelo botão e acionamento do leitor INA226
+
+O botão do ESP32 de benchmark continua ativo em todos os ambientes. O GPIO27
+controla a gravação no leitor INA226:
 
 1. Ao ligar a placa, o LED vermelho indica que o benchmark está aguardando;
 2. Ao pressionar o botão, o LED vermelho apaga e o LED verde acende;
-4. O benchmark selecionado é executado `BENCH_RUNS` vezes (atualmente 100);
-5. Os resultados de keygen, assinatura e verificação são enviados ao Serial;
-6. Cada repetição conclui o ciclo de geração de chaves, assinatura e
-   verificação antes
-   de liberar as estruturas temporárias;
-7. Ao terminar, o LED verde apaga, o vermelho acende novamente e a placa
+3. O GPIO27 do benchmark vai para HIGH, iniciando a gravação no leitor;
+4. O benchmark aguarda 5 segundos para o leitor estabilizar;
+5. O benchmark selecionado é executado `BENCH_RUNS` vezes (atualmente 100);
+6. Primeiro são feitas todas as medições de geração de chaves; em seguida, todas
+   as assinaturas; por último, todas as verificações;
+7. Ao passar da geração para assinatura e da assinatura para verificação, o
+   GPIO26 envia um pulso ao leitor, que registra a fase no arquivo INA226; o
+   monitor Serial também informa a próxima etapa com
+   `AVISO=PASSANDO_PARA_PROXIMA_ETAPA ETAPA=...`;
+8. Os resultados de cada operação são enviados ao Serial;
+9. Após o benchmark, o ESP aguarda mais 5 segundos, então coloca o GPIO27 em
+   LOW para salvar e encerrar a gravação do INA226;
+10. Ao terminar, o LED verde apaga, o vermelho acende novamente e a placa
    aguarda o botão ser liberado;
-8. Um novo benchmark pode ser iniciado pressionando o botão novamente.
+11. Um novo benchmark pode ser iniciado pressionando o botão novamente.
+
+No LOTS e no WOTS+, a geração de chaves secretas e públicas aparece como
+medições separadas, mas ambas terminam antes da fase de assinatura. HORS,
+HORST, MSS e SPHINCS medem sua geração de chaves/árvore na etapa de geração.
+O GPIO26 também marca o início da geração. Assim, o arquivo do INA226 registra
+`GERACAO`, `ASSINATURA` e `VERIFICACAO` como linhas `#ETAPA` no formato
+`#ETAPA;<ms>;<NOME>;<us>`. O instante é carimbado na interrupção
+(`esp_timer_get_time()`), com resolução de 1 µs, antes do `delay(500)` do laço
+de leitura; por isso a marca não sofre o atraso de até ~0,5 s que teria se
+fosse lida depois. O campo em milissegundos usa a mesma base de `millis()` das
+amostras, então a marca é comparável com as linhas de dados. Essas anotações
+não são usadas como amostras nos gráficos.
+O GPIO27 fica em LOW enquanto o benchmark não está sendo executado.
+
+Para registrar as marcações, grave também a versão atualizada do firmware na
+ESP32 leitora:
+
+```bash
+cd ComunicaçãoMQTT/logs/INA226
+pio run -e esp32dev
+pio run -e esp32dev -t upload
+```
 
 Pinos utilizados:
 
@@ -39,6 +88,8 @@ Pinos utilizados:
 | Botão | 34 |
 | LED vermelho | 12 |
 | LED verde | 14 |
+| Controle de gravação do leitor INA226 | 27 |
+| Marcação de fase para o leitor INA226 | 26 |
 
 ## Compilar e gravar
 
@@ -157,11 +208,11 @@ ALGORITMO=SPHINCS
 OPERACAO=KEYGEN EXECUCAO=1 TEMPO_US=... HASHES=... RAM_BYTES=...
 ```
 
-Em todos os algoritmos, as operações de cada repetição usam o mesmo
-`EXECUCAO=<n>`, e as estruturas temporárias são liberadas antes da próxima
-repetição. Para repetir o teste do mesmo algoritmo, não é necessário fazer novo
-upload:
-libere o botão e pressione-o novamente.
+As operações usam `EXECUCAO=<n>` para identificar a repetição correspondente
+entre etapas. A geração é concluída antes do início das assinaturas, e a
+assinatura final é usada nas verificações. Para repetir o teste do mesmo
+algoritmo, não é necessário fazer novo upload: libere o botão e pressione-o
+novamente.
 
 ## Leitor dos resultados LOTS
 

@@ -108,3 +108,12 @@ ESSA SEMANA
 - Pesquisar sobre teste de energia para TCC
 
 agy --conversation=4d085b18-2690-49d4-8d92-4aea1ff51210
+
+Tentar calcular a conta de clock por instrução pra ver se os dados estão batendo
+
+Investigar melhor os tempos 
+
+Realizar tstes com mensagens invalidas
+
+Testar cada parte do algortimo separado
+

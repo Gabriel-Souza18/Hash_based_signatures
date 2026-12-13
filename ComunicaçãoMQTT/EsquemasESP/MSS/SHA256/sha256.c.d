@@ -1,4 +1,4 @@
-SHA256/sha256.c.o: \
+/home/gabriel/Documentos/Hash_based_signatures/ComunicaçãoMQTT/EsquemasESP/MSS/SHA256/sha256.c.o: \
  /home/gabriel/Documentos/Hash_based_signatures/SHA256/sha256.c \
  /home/gabriel/Documentos/Hash_based_signatures/SHA256/sha256.h \
  /home/gabriel/.platformio/packages/framework-arduinoespressif32/tools/sdk/esp32/include/mbedtls/mbedtls/include/mbedtls/sha256.h \

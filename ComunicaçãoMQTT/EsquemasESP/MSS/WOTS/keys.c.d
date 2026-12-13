@@ -1,4 +1,5 @@
-WOTS/keys.c.o: /home/gabriel/Documentos/Hash_based_signatures/WOTS/keys.c \
+/home/gabriel/Documentos/Hash_based_signatures/ComunicaçãoMQTT/EsquemasESP/MSS/WOTS/keys.c.o: \
+ /home/gabriel/Documentos/Hash_based_signatures/WOTS/keys.c \
  /home/gabriel/.platformio/packages/framework-arduinoespressif32/tools/sdk/esp32/include/libsodium/libsodium/src/libsodium/include/sodium.h \
  /home/gabriel/.platformio/packages/framework-arduinoespressif32/tools/sdk/esp32/include/libsodium/port_include/sodium/version.h \
  /home/gabriel/.platformio/packages/framework-arduinoespressif32/tools/sdk/esp32/include/libsodium/libsodium/src/libsodium/include/sodium/export.h \
