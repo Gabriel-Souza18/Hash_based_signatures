@@ -25,6 +25,27 @@ const int LED_VERMELHO = 12;
 // INA226 e LOW finaliza. A fiação entre as ESPs permanece a mesma.
 const int SINAL_INA = 27;
 const unsigned long INA_SETTLE_MS = 5000;
+
+// Sinalização de etapas para o leitor INA226 (GPIO26).
+// A largura do pulso codifica a etapa (ID x 50 ms), então o leitor identifica
+// a etapa sem depender da ordem dos pulsos.
+const int SINAL_FASE_INA = 26;
+const unsigned long PULSO_FASE_UNIT_MS = 50;
+const uint8_t FASE_GERACAO = 1;
+const uint8_t FASE_ASSINATURA = 2;
+const uint8_t FASE_VERIFICACAO = 3;
+const uint8_t FASE_GERACAO_SK = 4;
+const uint8_t FASE_GERACAO_PK = 5;
+const uint8_t FASE_GERACAO_FOLHAS = 6;
+const uint8_t FASE_GERACAO_ARVORE = 7;
+const uint8_t FASE_TRANSMISSAO = 8;
+
+void pulsarFase(uint8_t id) {
+    digitalWrite(SINAL_FASE_INA, HIGH);
+    delay(PULSO_FASE_UNIT_MS * id);
+    digitalWrite(SINAL_FASE_INA, LOW);
+    delay(20);  // garante nível baixo entre pulsos consecutivos
+}
 const char *TOPICO_ENVIAR = "horst/esp_to_pc";
 const char *MENSAGEM_PADRAO = "Mensagem assinada pelo ESP32 (HORST)";
 
@@ -70,6 +91,8 @@ static bool gerarEEnviar() {
     uint8_t *pacote = NULL;
     size_t pacote_size = 0;
     uint32_t inicio_keygen = 0, tempo_keygen = 0;
+    uint32_t tempo_keygen_sk = 0, tempo_keygen_pk = 0;
+    ArvoreHorst *arvore = NULL;
     uint32_t inicio_sign = 0, tempo_sign = 0;
     unsigned long long hashes_keygen = 0, hashes_sign = 0;
     char metricas[360];
@@ -81,14 +104,32 @@ static bool gerarEEnviar() {
     }
 
     sha256_reset_counter();
+    // SK e PK separados para marcar as duas etapas no log do INA226.
+    pulsarFase(FASE_GERACAO_SK);  // pulso fora da medição
     inicio_keygen = micros();
-    gerarKeys(keys);
-    tempo_keygen = micros() - inicio_keygen;
+    for (int i = 0; i < HORST_T; i++) {
+        randombytes_buf(keys->SKeys[i], KEY_SIZE);
+    }
+    tempo_keygen_sk = micros() - inicio_keygen;
+
+    pulsarFase(FASE_GERACAO_PK);  // pulso fora da medição
+    inicio_keygen = micros();
+    arvore = criarArvoreHorst(keys->SKeys);
+    if (!arvore) {
+        Serial.println("[HORST][ERRO] Falha ao construir a arvore de chaves.");
+        goto cleanup;
+    }
+    obterRaizArvoreHorst(arvore, keys->PKey.root);
+    liberarArvoreHorst(arvore);
+    tempo_keygen_pk = micros() - inicio_keygen;
+
+    tempo_keygen = tempo_keygen_sk + tempo_keygen_pk;
     hashes_keygen = sha256_get_counter();
     Serial.printf("[HORST] Chaves geradas em %u us; hashes=%llu.\n",
                   tempo_keygen, hashes_keygen);
 
     sha256_reset_counter();
+    pulsarFase(FASE_ASSINATURA);  // pulso fora da medição
     inicio_sign = micros();
     assinarMensagem(MENSAGEM_PADRAO, (int)strlen(MENSAGEM_PADRAO),
                     assinatura, keys->SKeys);
@@ -109,10 +150,12 @@ static bool gerarEEnviar() {
 
     snprintf(metricas, sizeof(metricas),
              "{\"dispositivo\":\"ESP32\",\"algoritmo\":\"HORST\",\"operacao\":\"assinatura\","
-             "\"tempo_keygen_us\":%u,\"tempo_assinatura_us\":%u,"
+             "\"tempo_keygen_us\":%u,\"tempo_geracao_sk_us\":%u,\"tempo_geracao_pk_us\":%u,"
+             "\"tempo_assinatura_us\":%u,"
              "\"numero_hashes\":%llu,\"tamanho_pkey_bytes\":%u,"
              "\"tamanho_assinatura_bytes\":%u,\"uso_ram_bytes\":%u}",
-             tempo_keygen, tempo_sign, hashes_keygen + hashes_sign,
+             tempo_keygen, tempo_keygen_sk, tempo_keygen_pk, tempo_sign,
+             hashes_keygen + hashes_sign,
              (unsigned int)HORST_PKEY_SIZE, (unsigned int)HORST_SIGNATURE_SIZE,
              (unsigned int)uso_ram);
     if (!client.publish("estat/esp", metricas)) {
@@ -120,6 +163,7 @@ static bool gerarEEnviar() {
         goto cleanup;
     }
     Serial.println("[HORST] Metricas publicadas em estat/esp.");
+    pulsarFase(FASE_TRANSMISSAO);
     enviado = client.publish(TOPICO_ENVIAR, pacote, (unsigned int)pacote_size);
     Serial.printf("[HORST] Publicacao do pacote: %s.\n", enviado ? "SUCESSO" : "FALHA");
 
@@ -170,6 +214,8 @@ void setup() {
     pinMode(LED_VERMELHO, OUTPUT);
     pinMode(SINAL_INA, OUTPUT);
     digitalWrite(SINAL_INA, LOW);
+    pinMode(SINAL_FASE_INA, OUTPUT);
+    digitalWrite(SINAL_FASE_INA, LOW);
 
     if (sodium_init() < 0) {
         Serial.println("[HORST][ERRO] Falha ao inicializar libsodium.");

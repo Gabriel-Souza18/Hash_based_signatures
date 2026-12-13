@@ -23,6 +23,27 @@ const int LED_VERMELHO = 12;
 // INA226 e LOW finaliza. A fiação entre as ESPs permanece a mesma.
 const int SINAL_INA = 27;
 const unsigned long INA_SETTLE_MS = 5000;
+
+// Sinalização de etapas para o leitor INA226 (GPIO26).
+// A largura do pulso codifica a etapa (ID x 50 ms), então o leitor identifica
+// a etapa sem depender da ordem dos pulsos.
+const int SINAL_FASE_INA = 26;
+const unsigned long PULSO_FASE_UNIT_MS = 50;
+const uint8_t FASE_GERACAO = 1;
+const uint8_t FASE_ASSINATURA = 2;
+const uint8_t FASE_VERIFICACAO = 3;
+const uint8_t FASE_GERACAO_SK = 4;
+const uint8_t FASE_GERACAO_PK = 5;
+const uint8_t FASE_GERACAO_FOLHAS = 6;
+const uint8_t FASE_GERACAO_ARVORE = 7;
+const uint8_t FASE_TRANSMISSAO = 8;
+
+void pulsarFase(uint8_t id) {
+    digitalWrite(SINAL_FASE_INA, HIGH);
+    delay(PULSO_FASE_UNIT_MS * id);
+    digitalWrite(SINAL_FASE_INA, LOW);
+    delay(20);  // garante nível baixo entre pulsos consecutivos
+}
 const char *TOPICO_ENVIAR = "mss/esp_to_pc";
 const char *MENSAGEM_PADRAO = "Mensagem assinada pelo ESP32 (MSS)";
 
@@ -131,17 +152,20 @@ static bool gerarEEnviar() {
 
     uint32_t heap_antes = ESP.getFreeHeap();
     sha256_reset_counter();
-    uint32_t inicio = micros();
     Folha *folhas = (Folha *)calloc(NUM_FOLHAS, sizeof(Folha));
     No *raiz = NULL;
     AssinaturaMSS *assinatura = folhas ? alocarAssinatura() : NULL;
     uint8_t *wire = NULL, *pacote = NULL;
     size_t pacote_size = 0;
     uint32_t tempo_keygen = 0;
+    uint32_t tempo_folhas = 0;
+    uint32_t tempo_arvore = 0;
+    uint32_t inicio_folhas = 0;
+    uint32_t inicio_arvore = 0;
     uint32_t tempo_assinatura = 0;
     uint32_t inicio_assinatura = 0;
     uint32_t ram = 0;
-    char metricas[320];
+    char metricas[384];
     bool enviado = false;
 
     if (!folhas || !assinatura) {
@@ -158,10 +182,17 @@ static bool gerarEEnviar() {
         }
     }
     Serial.println("[MSS] Chaves das folhas alocadas.");
+    // Folhas e arvore separadas para marcar as duas etapas no log do INA226.
+    pulsarFase(FASE_GERACAO_FOLHAS);  // pulso fora da medição
+    inicio_folhas = micros();
     criarFolhas(folhas, NUM_FOLHAS);
+    tempo_folhas = micros() - inicio_folhas;
     Serial.printf("[MSS] Folhas geradas. Heap atual: %u bytes.\n", ESP.getFreeHeap());
+    pulsarFase(FASE_GERACAO_ARVORE);  // pulso fora da medição
+    inicio_arvore = micros();
     raiz = mssTree(folhas);
-    tempo_keygen = micros() - inicio;
+    tempo_arvore = micros() - inicio_arvore;
+    tempo_keygen = tempo_folhas + tempo_arvore;
     if (!raiz) {
         Serial.println("[MSS][ERRO] Falha ao construir a arvore.");
         goto cleanup;
@@ -172,6 +203,7 @@ static bool gerarEEnviar() {
         Serial.print(raiz->hash[i], HEX);
     }
     Serial.println();
+    pulsarFase(FASE_ASSINATURA);  // pulso fora da medição
     inicio_assinatura = micros();
     criarAssinatura(assinatura, raiz, &folhas[0], 0, NUM_FOLHAS, (char *)MENSAGEM_PADRAO);
     tempo_assinatura = micros() - inicio_assinatura;
@@ -194,15 +226,18 @@ static bool gerarEEnviar() {
     ram = heap_antes > ESP.getFreeHeap() ? heap_antes - ESP.getFreeHeap() : 0;
     snprintf(metricas, sizeof(metricas),
              "{\"dispositivo\":\"ESP32\",\"algoritmo\":\"MSS\",\"operacao\":\"assinatura\","
-             "\"tempo_keygen_us\":%u,\"tempo_assinatura_us\":%u,\"numero_hashes\":%llu,"
+             "\"tempo_keygen_us\":%u,\"tempo_geracao_folhas_us\":%u,\"tempo_geracao_arvore_us\":%u,"
+             "\"tempo_assinatura_us\":%u,\"numero_hashes\":%llu,"
              "\"tamanho_pkey_bytes\":32,\"tamanho_assinatura_bytes\":%u,\"uso_ram_bytes\":%u}",
-             tempo_keygen, tempo_assinatura, sha256_get_counter(), (unsigned int)MSS_WIRE_SIZE, ram);
+             tempo_keygen, tempo_folhas, tempo_arvore, tempo_assinatura, sha256_get_counter(),
+             (unsigned int)MSS_WIRE_SIZE, ram);
     Serial.printf("[MSS] Metricas: %s\n", metricas);
     if (!client.publish("estat/esp", metricas)) {
         Serial.println("[MSS][ERRO] Falha ao publicar metricas em estat/esp.");
         goto cleanup;
     }
     Serial.println("[MSS] Metricas publicadas em estat/esp.");
+    pulsarFase(FASE_TRANSMISSAO);
     enviado = client.publish(TOPICO_ENVIAR, pacote, (unsigned int)pacote_size);
     if (enviado) {
         Serial.printf("[MSS] Pacote publicado em %s.\n", TOPICO_ENVIAR);
@@ -256,6 +291,8 @@ void setup() {
     pinMode(LED_VERMELHO, OUTPUT);
     pinMode(SINAL_INA, OUTPUT);
     digitalWrite(SINAL_INA, LOW);
+    pinMode(SINAL_FASE_INA, OUTPUT);
+    digitalWrite(SINAL_FASE_INA, LOW);
     Serial.println();
     Serial.println("===== Inicializando publisher MSS =====");
     Serial.printf("[MSS] MQTT_MAX_PACKET_SIZE esperado: %u bytes.\n",

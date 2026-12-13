@@ -155,6 +155,38 @@ Os remetentes LOTS, WOTS, HORS, HORST, MSS e SPHINCS usam o mesmo esquema do
 A fiação é a mesma do benchmark: GPIO27 do remetente → GPIO27 do leitor INA226,
 com GND comum.
 
+### Marcação das etapas no GPIO26
+
+Além do GPIO27, os seis remetentes ligam o **GPIO26 → GPIO26 do leitor INA226**
+para marcar, dentro da janela de gravação, o início de cada etapa. A etapa é
+codificada na **largura** do pulso (`ID × 50 ms`), então o leitor identifica a
+etapa sem depender da ordem em que os pulsos chegam. O pulso é enviado antes do
+bloco medido, logo o `delay()` do pulso não entra nos tempos reportados.
+
+| ID | Largura | Etapa | Onde aparece |
+|---:|---:|---|---|
+| 1 | 50 ms | `GERACAO` | SPHINCS (keygen único) |
+| 2 | 100 ms | `ASSINATURA` | todos os seis |
+| 4 | 200 ms | `GERACAO_SK` | WOTS, LOTS, HORS, HORST |
+| 5 | 250 ms | `GERACAO_PK` | WOTS, LOTS, HORS, HORST |
+| 6 | 300 ms | `GERACAO_FOLHAS` | MSS |
+| 7 | 350 ms | `GERACAO_ARVORE` | MSS |
+| 8 | 400 ms | `TRANSMISSAO` | todos os seis |
+
+Como o MSS constrói uma árvore de Merkle sobre as folhas, a divisão possível é
+`GERACAO_FOLHAS` × `GERACAO_ARVORE`. O SPHINCS gera sementes e raiz em uma
+única chamada (`sphincs_keygen`), por isso tem apenas `GERACAO`.
+
+Os tempos de geração também ficaram separados no JSON de `estat/esp`:
+`tempo_geracao_sk_us`/`tempo_geracao_pk_us` (WOTS, LOTS, HORS, HORST) e
+`tempo_geracao_folhas_us`/`tempo_geracao_arvore_us` (MSS).
+
+O firmware da ESP32 leitora precisa estar atualizado (`ComunicaçãoMQTT/logs/INA226`),
+pois o protocolo de pulsos mudou. Cada marca é gravada como
+`#ETAPA;<ms>;<NOME>;<us>` no arquivo do INA226 e o script
+`REsultados Bench TCC/7_12/graficos_ina.py` desenha uma linha vertical para cada
+uma delas.
+
 ### SPHINCS com métricas
 
 O SPHINCS usa `SPHINCS_N=32`, `SPHINCS_D=12`, `SPHINCS_H=60` e `HORST_T=1024`.

@@ -35,6 +35,27 @@ const int LED_VERMELHO = 12;
 // INA226 e LOW finaliza. A fiação entre as ESPs permanece a mesma.
 const int SINAL_INA = 27;
 const unsigned long INA_SETTLE_MS = 5000;
+
+// Sinalização de etapas para o leitor INA226 (GPIO26).
+// A largura do pulso codifica a etapa (ID x 50 ms), então o leitor identifica
+// a etapa sem depender da ordem dos pulsos.
+const int SINAL_FASE_INA = 26;
+const unsigned long PULSO_FASE_UNIT_MS = 50;
+const uint8_t FASE_GERACAO = 1;
+const uint8_t FASE_ASSINATURA = 2;
+const uint8_t FASE_VERIFICACAO = 3;
+const uint8_t FASE_GERACAO_SK = 4;
+const uint8_t FASE_GERACAO_PK = 5;
+const uint8_t FASE_GERACAO_FOLHAS = 6;
+const uint8_t FASE_GERACAO_ARVORE = 7;
+const uint8_t FASE_TRANSMISSAO = 8;
+
+void pulsarFase(uint8_t id) {
+    digitalWrite(SINAL_FASE_INA, HIGH);
+    delay(PULSO_FASE_UNIT_MS * id);
+    digitalWrite(SINAL_FASE_INA, LOW);
+    delay(20);  // garante nível baixo entre pulsos consecutivos
+}
 const char *TOPICO_ENVIAR = "sphincs/esp_to_pc";
 const char *MENSAGEM_PADRAO = "Mensagem assinada pelo ESP32 (SPHINCS)";
 
@@ -97,6 +118,8 @@ static bool gerarEEnviar() {
     }
 
     sha256_reset_counter();
+    // SPHINCS gera sementes e raiz numa única chamada: etapa única.
+    pulsarFase(FASE_GERACAO);  // pulso fora da medição
     inicio_keygen = micros();
     sphincs_keygen(&pk, &sk);
     tempo_keygen = micros() - inicio_keygen;
@@ -109,6 +132,7 @@ static bool gerarEEnviar() {
     memcpy(bundle + SPHINCS_PKEY_SIZE, sk.SK_seed, SPHINCS_N);
 
     sha256_reset_counter();
+    pulsarFase(FASE_ASSINATURA);  // pulso fora da medição
     inicio_sign = micros();
     sphincs_sign(sig, (const unsigned char *)MENSAGEM_PADRAO,
                  strlen(MENSAGEM_PADRAO), &sk);
@@ -146,6 +170,7 @@ static bool gerarEEnviar() {
         return false;
     }
     Serial.println("[SPHINCS] Metricas publicadas em estat/esp.");
+    pulsarFase(FASE_TRANSMISSAO);
     enviado = client.publish(TOPICO_ENVIAR, pacote, (unsigned int)pacote_size);
     Serial.printf("[SPHINCS] Publicacao do pacote: %s.\n", enviado ? "SUCESSO" : "FALHA");
 
@@ -216,6 +241,8 @@ void setup() {
     pinMode(LED_VERMELHO, OUTPUT);
     pinMode(SINAL_INA, OUTPUT);
     digitalWrite(SINAL_INA, LOW);
+    pinMode(SINAL_FASE_INA, OUTPUT);
+    digitalWrite(SINAL_FASE_INA, LOW);
 
     if (sodium_init() < 0) {
         Serial.println("[SPHINCS][ERRO] Falha ao inicializar libsodium.");

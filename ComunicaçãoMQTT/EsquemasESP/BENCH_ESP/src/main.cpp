@@ -19,6 +19,7 @@
  * os resultados e compará-los com os obtidos no PC.
  */
 
+#include <string.h>
 #include <Arduino.h>
 #include "soc/soc.h"
 #include "soc/rtc_cntl_reg.h"
@@ -53,7 +54,19 @@ const int LOGGER_PHASE_SIGNAL_PIN = 26;
 const int LED_RED_BRIGHTNESS = 32;   // PWM de 0 a 255
 const int LED_GREEN_BRIGHTNESS = 64; // PWM de 0 a 255
 static const unsigned long LOGGER_SETTLE_TIME_MS = 5000;
-static const unsigned long LOGGER_PHASE_PULSE_TIME_MS = 50;
+// A largura do pulso codifica o ID da etapa (ID x 50 ms), assim o leitor do
+// INA226 identifica a etapa sem depender da ordem dos pulsos.
+static const unsigned long LOGGER_PHASE_PULSE_UNIT_MS = 50;
+static const uint8_t FASE_GERACAO = 1;
+static const uint8_t FASE_ASSINATURA = 2;
+static const uint8_t FASE_VERIFICACAO = 3;
+
+static void pulsarFase(uint8_t id) {
+    digitalWrite(LOGGER_PHASE_SIGNAL_PIN, HIGH);
+    delay(LOGGER_PHASE_PULSE_UNIT_MS * id);
+    digitalWrite(LOGGER_PHASE_SIGNAL_PIN, LOW);
+    delay(20);  // garante nivel baixo entre pulsos consecutivos
+}
 
 // ─── Includes condicionais ao algoritmo selecionado ──────────────────────────
 extern "C" {
@@ -136,16 +149,16 @@ static void printValidacao(bool valida) {
 static void avisarProximaEtapa(const char *etapa) {
     BenchOutputSerial.print("AVISO=PASSANDO_PARA_PROXIMA_ETAPA ETAPA=");
     BenchOutputSerial.println(etapa);
-    digitalWrite(LOGGER_PHASE_SIGNAL_PIN, HIGH);
-    delay(LOGGER_PHASE_PULSE_TIME_MS);
-    digitalWrite(LOGGER_PHASE_SIGNAL_PIN, LOW);
+    if (strcmp(etapa, "ASSINATURA") == 0) {
+        pulsarFase(FASE_ASSINATURA);
+    } else if (strcmp(etapa, "VERIFICACAO") == 0) {
+        pulsarFase(FASE_VERIFICACAO);
+    }
 }
 
 static void sinalizarInicioGeracao() {
     BenchOutputSerial.println("ETAPA=GERACAO");
-    digitalWrite(LOGGER_PHASE_SIGNAL_PIN, HIGH);
-    delay(LOGGER_PHASE_PULSE_TIME_MS);
-    digitalWrite(LOGGER_PHASE_SIGNAL_PIN, LOW);
+    pulsarFase(FASE_GERACAO);
 }
 
 // ─── Macro de medição ─────────────────────────────────────────────────────────

@@ -12,7 +12,10 @@
 #define SINAL_BENCH_PIN 27
 #define SINAL_FASE_BENCH_PIN 26
 #define WIFI_TIMEOUT_MS 15000
-#define MAX_MARCAS_FASE 8  // 3 pulsos por execucao; folga para reinicios
+#define MAX_MARCAS_FASE 16  // 4 pulsos por execucao; folga para reinicios
+// A largura do pulso no GPIO26 codifica o ID da etapa: ID x 50 ms.
+#define PULSO_FASE_BASE_US 50000
+#define MAX_ID_FASE 8
 
 const char *ssid = "Gabriel";
 const char *password = "@tamara12";
@@ -26,9 +29,12 @@ static bool gravando = false;
 static bool sinalAnterior = false;
 // Instante de cada pulso, em microssegundos desde o boot, carimbado na ISR.
 // Carimbar aqui evita o atraso de ate ~500 ms do delay(500) do loop.
+// A largura do pulso codifica a etapa (ID x 50 ms); assim um pulso perdido
+// nao desloca as etapas seguintes como acontecia na contagem sequencial.
 static volatile int64_t marcasFaseUs[MAX_MARCAS_FASE];
+static volatile uint8_t idsFase[MAX_MARCAS_FASE];
 static volatile uint8_t qtdMarcasFase = 0;
-static uint8_t faseRecebida = 0;
+static volatile int64_t inicioPulsoUs = 0;
 static unsigned long ultimoDebounce = 0;
 static char caminhoArquivo[64] = "";
 static unsigned long ultimaTentativaMqtt = 0;
@@ -106,10 +112,38 @@ bool publicarMqtt(const char *mensagem) {
 }
 
 void IRAM_ATTR receberSinalFase() {
+  int64_t agora = esp_timer_get_time();
+
+  if (digitalRead(SINAL_FASE_BENCH_PIN) == HIGH) {
+    inicioPulsoUs = agora;  // borda de subida: guarda o inicio da etapa
+    return;
+  }
+
+  // Borda de descida: a largura do pulso diz qual etapa comecou.
+  int64_t larguraUs = agora - inicioPulsoUs;
+  uint8_t id = (uint8_t)((larguraUs + PULSO_FASE_BASE_US / 2) / PULSO_FASE_BASE_US);
+  if (id < 1) id = 1;
+  if (id > MAX_ID_FASE) id = MAX_ID_FASE;
+
   uint8_t proxima = qtdMarcasFase;
   if (proxima < MAX_MARCAS_FASE) {
-    marcasFaseUs[proxima] = esp_timer_get_time();
+    marcasFaseUs[proxima] = inicioPulsoUs;
+    idsFase[proxima] = id;
     qtdMarcasFase = proxima + 1;
+  }
+}
+
+static const char *nomeEtapa(uint8_t id) {
+  switch (id) {
+    case 1: return "GERACAO";
+    case 2: return "ASSINATURA";
+    case 3: return "VERIFICACAO";
+    case 4: return "GERACAO_SK";
+    case 5: return "GERACAO_PK";
+    case 6: return "GERACAO_FOLHAS";
+    case 7: return "GERACAO_ARVORE";
+    case 8: return "TRANSMISSAO";
+    default: return "ETAPA";
   }
 }
 
@@ -136,28 +170,20 @@ void registrarMudancaEtapa(const char *etapa, int64_t instanteUs) {
 
 void processarSinaisFase() {
   int64_t instantes[MAX_MARCAS_FASE];
+  uint8_t ids[MAX_MARCAS_FASE];
   uint8_t pendentes = 0;
 
   noInterrupts();
   pendentes = qtdMarcasFase;
   for (uint8_t i = 0; i < pendentes; i++) {
     instantes[i] = marcasFaseUs[i];
+    ids[i] = idsFase[i];
   }
   qtdMarcasFase = 0;
   interrupts();
 
   for (uint8_t i = 0; i < pendentes; i++) {
-    if (faseRecebida == 0) {
-      registrarMudancaEtapa("GERACAO", instantes[i]);
-    } else if (faseRecebida == 1) {
-      registrarMudancaEtapa("ASSINATURA", instantes[i]);
-    } else if (faseRecebida == 2) {
-      registrarMudancaEtapa("VERIFICACAO", instantes[i]);
-    }
-
-    if (faseRecebida < 3) {
-      faseRecebida++;
-    }
+    registrarMudancaEtapa(nomeEtapa(ids[i]), instantes[i]);
   }
 }
 
@@ -181,7 +207,7 @@ void iniciarGravacao() {
   noInterrupts();
   qtdMarcasFase = 0;
   interrupts();
-  faseRecebida = 0;
+  inicioPulsoUs = 0;
   arquivoLog.println("tempo_ms;tensao_V;shunt_mV;corrente_mA;potencia_mW");
   arquivoLog.flush();
   char mensagem[100];
@@ -207,7 +233,7 @@ void finalizarGravacao() {
   noInterrupts();
   qtdMarcasFase = 0;
   interrupts();
-  faseRecebida = 0;
+  inicioPulsoUs = 0;
   Serial.println("Botao fechado - gravacao encerrada");
   listarArquivos();
 }
@@ -221,7 +247,7 @@ void setup() {
   pinMode(SINAL_BENCH_PIN, INPUT_PULLDOWN);
   pinMode(SINAL_FASE_BENCH_PIN, INPUT_PULLDOWN);
   attachInterrupt(digitalPinToInterrupt(SINAL_FASE_BENCH_PIN),
-                  receberSinalFase, RISING);
+                  receberSinalFase, CHANGE);
   Wire.begin(21, 22);
 
   if (!LittleFS.begin(true)) {

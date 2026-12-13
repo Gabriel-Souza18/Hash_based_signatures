@@ -45,9 +45,16 @@ PADRAO_ROTULO = re.compile(r"[A-Za-zÀ-ÿ0-9][A-Za-zÀ-ÿ0-9+_.\- ]{0,%d}" % (LI
 # Marca de mudança de etapa gravada pelo leitor INA226 (ex.: "#ETAPA;264229;GERACAO").
 PREFIXO_ETAPA = "#ETAPA"
 CORES_ETAPAS = {
+    # BENCH_ESP (benchmark em fases)
     "GERACAO": "#6a3d9a",
     "ASSINATURA": "#ff7f0e",
     "VERIFICACAO": "#17becf",
+    # Esquemas de comunicacao (ESP assina -> PC recebe)
+    "GERACAO_SK": "#2ca02c",
+    "GERACAO_PK": "#1f77b4",
+    "GERACAO_FOLHAS": "#8c564b",
+    "GERACAO_ARVORE": "#e377c2",
+    "TRANSMISSAO": "#d62728",
 }
 COR_ETAPA_PADRAO = "#555555"
 
@@ -180,17 +187,6 @@ def desenhar_etapas(eixos: tuple, log: LogINA) -> None:
                 alpha=0.85,
                 zorder=1,
             )
-        ax_v.text(
-            etapa.tempo_s,
-            0.98,
-            etapa.nome,
-            transform=ax_v.get_xaxis_transform(),
-            rotation=90,
-            ha="right",
-            va="top",
-            fontsize=8,
-            color=cor,
-        )
         if etapa.nome not in nomes:
             nomes.append(etapa.nome)
 

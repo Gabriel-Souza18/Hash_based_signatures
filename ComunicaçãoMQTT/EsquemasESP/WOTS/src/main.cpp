@@ -22,6 +22,27 @@ const int LED_VERMELHO = 12; // LED vermelho: acende ~500ms em caso de erro
 const int SINAL_INA = 27;
 const unsigned long INA_SETTLE_MS = 5000;
 
+// Sinalização de etapas para o leitor INA226 (GPIO26).
+// A largura do pulso codifica a etapa (ID x 50 ms), então o leitor identifica
+// a etapa sem depender da ordem dos pulsos.
+const int SINAL_FASE_INA = 26;
+const unsigned long PULSO_FASE_UNIT_MS = 50;
+const uint8_t FASE_GERACAO = 1;
+const uint8_t FASE_ASSINATURA = 2;
+const uint8_t FASE_VERIFICACAO = 3;
+const uint8_t FASE_GERACAO_SK = 4;
+const uint8_t FASE_GERACAO_PK = 5;
+const uint8_t FASE_GERACAO_FOLHAS = 6;
+const uint8_t FASE_GERACAO_ARVORE = 7;
+const uint8_t FASE_TRANSMISSAO = 8;
+
+void pulsarFase(uint8_t id) {
+    digitalWrite(SINAL_FASE_INA, HIGH);
+    delay(PULSO_FASE_UNIT_MS * id);
+    digitalWrite(SINAL_FASE_INA, LOW);
+    delay(20);  // garante nível baixo entre pulsos consecutivos
+}
+
 const char* TOPICO_ENVIAR = "wots/esp_to_pc";
 const char* MENSAGEM_PADRAO = "Mensagem pré-pronta assinada pelo ESP32 (WOTS+)";
 
@@ -104,10 +125,15 @@ bool gerarEEnviarAssinaturaWOTS() {
     }
 
     Serial.println("[WOTS+] Gerando chaves secretas e publicas no ESP32...");
+    pulsarFase(FASE_GERACAO_SK);  // pulso fora da medição
     uint32_t t0 = micros();
     generateSKeys(sKeys);
+    uint32_t t_sk = micros() - t0;
+    pulsarFase(FASE_GERACAO_PK);  // pulso fora da medição
+    uint32_t t_pk_inicio = micros();
     generatePKeys(pKeys, sKeys);
-    uint32_t t_keygen = micros() - t0;
+    uint32_t t_pk = micros() - t_pk_inicio;
+    uint32_t t_keygen = t_sk + t_pk;
     Serial.print("[WOTS+] Chaves geradas em ");
     Serial.print(t_keygen / 1000.0);
     Serial.println(" ms.");
@@ -130,6 +156,7 @@ bool gerarEEnviarAssinaturaWOTS() {
         return false;
     }
 
+    pulsarFase(FASE_ASSINATURA);  // pulso fora da medição
     t0 = micros();
     assinarMensagem(msgHash, assinatura, sKeys);
     uint32_t t_sign = micros() - t0;
@@ -145,10 +172,11 @@ bool gerarEEnviarAssinaturaWOTS() {
     char metricas_json[256];
     snprintf(metricas_json, sizeof(metricas_json),
              "{\"dispositivo\":\"ESP32\",\"algoritmo\":\"WOTS\",\"operacao\":\"assinatura\","
-             "\"tempo_keygen_us\":%u,\"tempo_assinatura_us\":%u,"
+             "\"tempo_keygen_us\":%u,\"tempo_geracao_sk_us\":%u,\"tempo_geracao_pk_us\":%u,"
+             "\"tempo_assinatura_us\":%u,"
              "\"tamanho_pkey_bytes\":%u,\"tamanho_assinatura_bytes\":%u,"
              "\"uso_ram_bytes\":%u}",
-             t_keygen, t_sign, (unsigned int)sizeof(PublicKeys), (unsigned int)sizeof(Assinatura), ram_alocada);
+             t_keygen, t_sk, t_pk, t_sign, (unsigned int)sizeof(PublicKeys), (unsigned int)sizeof(Assinatura), ram_alocada);
 
     if (client.publish("estat/esp", metricas_json)) {
         Serial.print("[WOTS+] Metricas enviadas para 'estat/esp': ");
@@ -188,6 +216,7 @@ bool gerarEEnviarAssinaturaWOTS() {
         Serial.print(TOPICO_ENVIAR);
         Serial.println("]...");
 
+        pulsarFase(FASE_TRANSMISSAO);
         enviado = client.publish(TOPICO_ENVIAR, pacote, tamanho_pacote);
         if (enviado) {
             Serial.println("[WOTS+] Pacote publicado com sucesso pelo ESP32!");
@@ -252,7 +281,9 @@ void setup() {
     pinMode(LED_VERDE, OUTPUT);
     pinMode(LED_VERMELHO, OUTPUT);
     pinMode(SINAL_INA, OUTPUT);
+    pinMode(SINAL_FASE_INA, OUTPUT);
     digitalWrite(SINAL_INA, LOW);    // Garante o INA parado no boot
+    digitalWrite(SINAL_FASE_INA, LOW);
 
     WiFi.begin(ssid, password);
     while (WiFi.status() != WL_CONNECTED) {

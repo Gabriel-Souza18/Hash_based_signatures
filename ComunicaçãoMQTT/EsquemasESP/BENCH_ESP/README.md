@@ -72,6 +72,34 @@ amostras, então a marca é comparável com as linhas de dados. Essas anotaçõe
 não são usadas como amostras nos gráficos.
 O GPIO27 fica em LOW enquanto o benchmark não está sendo executado.
 
+### Protocolo do pulso no GPIO26
+
+A etapa é codificada na **largura** do pulso, não na ordem em que ele chega:
+cada etapa tem um ID e o pulso fica em HIGH por `ID × 50 ms`. O leitor mede a
+largura na interrupção (borda de subida e de descida), converte para o ID e
+descobre o nome da etapa. Assim, se um pulso for perdido, as etapas seguintes
+continuam corretas — isso não acontecia quando o leitor contava os pulsos em
+sequência.
+
+| ID | Largura | Etapa | Usado por |
+|---:|---:|---|---|
+| 1 | 50 ms | `GERACAO` | BENCH_ESP, SPHINCS |
+| 2 | 100 ms | `ASSINATURA` | todos |
+| 3 | 150 ms | `VERIFICACAO` | BENCH_ESP |
+| 4 | 200 ms | `GERACAO_SK` | WOTS, LOTS, HORS, HORST |
+| 5 | 250 ms | `GERACAO_PK` | WOTS, LOTS, HORS, HORST |
+| 6 | 300 ms | `GERACAO_FOLHAS` | MSS |
+| 7 | 350 ms | `GERACAO_ARVORE` | MSS |
+| 8 | 400 ms | `TRANSMISSAO` | todos os esquemas de comunicação |
+
+O pulso é sempre enviado **antes** do bloco medido e o `delay()` do próprio
+pulso fica fora da medição de tempo, então a marcação não contamina os tempos
+reportados em `estat/esp`.
+
+**Importante:** o firmware da ESP32 que assina e o firmware da ESP32 leitora
+precisam estar na mesma versão. Um firmware antigo (pulsos de 50 ms contados em
+sequência) não é mais interpretado corretamente pelo leitor novo.
+
 Para registrar as marcações, grave também a versão atualizada do firmware na
 ESP32 leitora:
 
