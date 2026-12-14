@@ -30,7 +30,7 @@ As seguintes métricas foram coletadas para cada esquema:
   \item Tempo de assinatura: tempo médio para assinar uma mensagem.
   \item Tempo de verificação: tempo médio para verificar uma mensagem com base na chave pública.
   \item Tamanho da chave pública, tamanho da chave privada e tamanho da assinatura (em bytes).
-  \item Uso de memoria RAM a cada operação.
+  \item Uso de memória RAM a cada operação.
   \item Vazão de dados: quantos bytes por segundo foram transmitidos
   \item Variação de corrente ao executar os algoritmos 
   
@@ -167,7 +167,7 @@ Esta seção apresenta os resultados obtidos com a execução dos seis esquemas 
 \subsection{Testes Isolados (Microbenchmark)}
 \label{subsec:esp_isolado}
 
-Nesta etapa, cada algoritmo foi executado diretamente na ESP32, sem o uso de MQTT. O objetivo é comparar o tempo de execução e o consumo de memória com os resultados obtidos no PC (Seção~\ref{sec:resultados_pc}), permitindo calcular o fator de degradação imposto pelo hardware restrito.
+Nesta etapa, cada algoritmo foi executado diretamente na ESP32, sem o uso de MQTT. O objetivo é comparar o tempo de execução com os resultados obtidos no PC (Seção~\ref{sec:resultados_pc}), permitindo calcular o fator de degradação imposto pelo hardware restrito.
 
 \subsubsection{Resultados de Tempo}
 
@@ -194,31 +194,54 @@ A Tabela~\ref{tab:esp_tempo} compara os tempos médios de geração de chaves, a
     \end{tabular}
 \end{table}
 
-\textit{[Inserir análise aqui: comentar quais algoritmos sofreram maior degradação e relacionar com o uso intensivo de memória ou operações de hash.]}
-
-\subsubsection{Consumo de Memória}
-\label{subsubsec:esp_memoria}
-
-\begin{table}[ht]
+\begin{figure}[H]
     \centering
-    \caption{Pico de uso de RAM na ESP32 por fase (em bytes)}
-    \label{tab:esp_memoria}
-    \renewcommand{\arraystretch}{1.1}
-    \begin{tabular}{l|ccc}
-        \toprule
-        \textbf{Esquema} & \textbf{Geração} & \textbf{Assinatura} & \textbf{Verificação} \\
-        \midrule
-        LOTS    & 16\,401 & 8\,208 & 0 \\
-        WOTS+   & 2\,160  & 2\,161 & 0 \\
-        HORS    & 65\,555 & 848    & 0 \\
-        MSS     & 71\,888 & 6\,548 & 0 \\
-        HORST   & 32\,819 & 9\,168 & 0 \\
-        SPHINCS & ---     & ---    & --- \\
-        \bottomrule
-    \end{tabular}
-    \par\smallskip
-    {\footnotesize Valores de pico de heap; 0 indica que a verificação não alocou memória dinâmica adicional. O SPHINCS não concluiu o benchmark isolado na ESP32.}
-\end{table}
+    \includegraphics[width=0.95\linewidth]{figuras/fig_benchmark_tempos.png}
+    \caption{Comparação dos tempos de assinatura e verificação no PC e na ESP32 (benchmark isolado). O SPHINCS não concluiu o benchmark isolado na ESP32.}
+    \label{fig:bench_tempos}
+\end{figure}
+
+A Tabela~\ref{tab:esp_tempo} e a Figura~\ref{fig:bench_tempos} comparam o desempenho do PC e da ESP32 no benchmark isolado. A degradação não é uniforme entre os esquemas: as maiores diferenças aparecem na assinatura do MSS, cerca de 93 vezes mais lenta na ESP32, e na do WOTS+, cerca de 66 vezes mais lenta, enquanto a verificação do HORST foi cerca de 6 vezes mais lenta. LOTS, HORS e HORST tiveram assinaturas entre 25 e 37 vezes mais lentas na ESP32. A exceção foi a verificação do HORS, que nesta campanha foi mais rápida na ESP32 (1,127 ms) do que no PC (1,902 ms); como esse comportamento diverge dos demais, deve ser tratado com cautela e verificado em novas execuções. O SPHINCS não concluiu o benchmark isolado na ESP32 e, portanto, não entra nessa comparação direta.
+
+\subsubsection{Corrente e Potência no Benchmark Isolado}
+\label{subsubsec:esp_ina}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\linewidth]{figuras/fig_ina_lots.png}
+    \caption{INA226 --- LOTS: tensão, corrente e potência no benchmark isolado da ESP32.}
+    \label{fig:ina_lots}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\linewidth]{figuras/fig_ina_wots.png}
+    \caption{INA226 --- WOTS+: tensão, corrente e potência no benchmark isolado da ESP32.}
+    \label{fig:ina_wots}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\linewidth]{figuras/fig_ina_hors.png}
+    \caption{INA226 --- HORS: tensão, corrente e potência no benchmark isolado da ESP32.}
+    \label{fig:ina_hors}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\linewidth]{figuras/fig_ina_horst.png}
+    \caption{INA226 --- HORST: tensão, corrente e potência no benchmark isolado da ESP32.}
+    \label{fig:ina_horst}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\linewidth]{figuras/fig_ina_mss.png}
+    \caption{INA226 --- MSS: tensão, corrente e potência no benchmark isolado da ESP32.}
+    \label{fig:ina_mss}
+\end{figure}
+
+As Figuras~\ref{fig:ina_lots} a~\ref{fig:ina_mss} mostram tensão, corrente e potência de cada esquema durante a execução. A corrente de repouso fica em torno de 5,3 mA e sobe para cerca de 7,0 mA durante as operações; a potência acompanha essa variação. Cada figura possui linhas verticais que separam cada etapa (geração, assinatura e verificação). Como o INA226 amostra a cada 500 ms, os picos curtos podem não ser capturados; por isso, a análise deve considerar a janela de medição, e não a operação individual.
 
 \subsection{Testes com MQTT (Sistema Completo)}
 \label{subsec:esp_mqtt}
@@ -252,7 +275,7 @@ A Tabela~\ref{tab:cenario1} apresenta os tempos de assinatura no PC, de verifica
     {\footnotesize Mediana de três execuções para os tempos; corrente média temporal na janela do INA226, incluindo 5 s de estabilização antes e depois da operação. O pico é o maior valor amostrado entre as três execuções.}
 \end{table}
 
-\textit{[Análise: destacar a viabilidade do esquema no lado do destinatário.]}
+No Cenário I, a assinatura no PC tem custo muito baixo, entre 0,007 ms e 523,533 ms, e o gargalo passa a ser a verificação na ESP32. HORS (1,961 ms), LOTS (10,248 ms) e HORST (19,847 ms) apresentam as menores latências de verificação; MSS (87,397 ms) e WOTS+ (108,528 ms) ficam na casa de 0,1 s, enquanto SPHINCS exige 1.185,419 ms. Para aplicações de baixa frequência, os três primeiros são os mais adequados; MSS e WOTS+ ainda podem ser usados quando a taxa de eventos é moderada; SPHINCS permanece viável apenas em cenários de baixa frequência ou no lado do servidor.
 
 \subsubsection{Cenário II: ESP32 Assina, PC Verifica}
 \label{subsubsec:cenario_2}
@@ -282,37 +305,26 @@ A Tabela~\ref{tab:cenario1} apresenta os tempos de assinatura no PC, de verifica
     {\footnotesize Mediana de três execuções para os tempos; corrente média temporal na janela do INA226, incluindo 5 s de estabilização antes e depois da operação. O pico é o maior valor amostrado entre as três execuções. Pacote calculado como 12 B + mensagem + chave + assinatura.}
 \end{table}
 
-\textit{[Análise: destacar se o tempo de assinatura na ESP32 somado à transmissão é aceitável para aplicações de telemetria.]}
+No Cenário II, a assinatura na ESP32 passa a dominar o custo. LOTS (0,074 ms) e HORS (0,089 ms) continuam muito rápidos; WOTS+ (92,648 ms), MSS (90,731 ms) e HORST (99,586 ms) ficam próximos de 0,09–0,10 s. A verificação no PC é sempre inferior a 3,4 ms e, portanto, não é o gargalo. Em um cenário de frequência mais alta, WOTS+, MSS e HORST são candidatos; LOTS e HORS são atraentes pelo tempo, mas LOTS é de uso único e HORS é \textit{few-time}, o que limita a quantidade de assinaturas. O SPHINCS não foi medido nesse cenário, pois, nesta implementação atual, ele excede a pilha de memória da ESP32, sendo necessário realizar diversas otimizações no código, o que não foi o objetivo deste trabalho.
 
-\subsection{Corrente Média, Pico e Vazão}
+\begin{figure}[ht]
+    \centering
+    \includegraphics[width=0.95\linewidth]{figuras/fig_comunicacao_tempos.png}
+    \caption{Tempos de processamento nos cenários de comunicação.}
+    \label{fig:comunicacao_tempos}
+\end{figure}
+
+\subsection{Corrente Média, Pico}
 \label{subsec:esp_energia_vazao}
 
-A Tabela~\ref{tab:esp_energia} consolida os dados de corrente média, corrente de pico e vazão medidos para cada cenário.
+A Figura~\ref{fig:comunicacao_corrente} consolida os dados de corrente média e de pico medidos para cada cenário.
 
-\begin{table}[ht]
+\begin{figure}[ht]
     \centering
-    \caption{Corrente média, pico e vazão por cenário}
-    \label{tab:esp_energia}
-    \resizebox{\linewidth}{!}{%
-    \begin{tabular}{l|cccc}
-        \toprule
-        \textbf{Esquema} & \textbf{Corrente média (mA)} & \textbf{Corrente de pico (mA)} & \textbf{Vazão (KB/s)} & \textbf{Overhead MQTT (\%)} \\
-        \midrule
-        LOTS    & [preencher] & [preencher] & [preencher] & [preencher] \\
-        WOTS+   & [preencher] & [preencher] & [preencher] & [preencher] \\
-        HORS    & [preencher] & [preencher] & [preencher] & [preencher] \\
-        MSS     & [preencher] & [preencher] & [preencher] & [preencher] \\
-        HORST   & [preencher] & [preencher] & [preencher] & [preencher] \\
-        SPHINCS & [preencher] & [preencher] & [preencher] & [preencher] \\
-        \bottomrule
-    \end{tabular}}
-\end{table}
+    \includegraphics[width=0.95\linewidth]{figuras/fig_comunicacao_corrente.png}
+    \caption{Corrente média e de pico nos cenários de comunicação. O SPHINCS não foi avaliado no Cenário II.}
+    \label{fig:comunicacao_corrente}
+\end{figure}
 
-\textit{[Inserir análise aqui: comentar a correlação entre o tamanho da assinatura e a corrente média e de pico, e o impacto do overhead do MQTT.]}
+A corrente média variou pouco entre os algoritmos no Cenário I (5,72–6,37 mA) e, no Cenário II, ficou entre 5,79 e 6,36 mA, com exceção do HORST (12,34 mA), cuja linha de base foi mais alta. Os picos ficaram entre 9,4 e 14,6 mA no Cenário I e entre 8,9 e 16,5 mA no Cenário II. Não se observa relação monotônica entre o tamanho da assinatura e a corrente: o SPHINCS, com a maior assinatura (36,8 KB), teve média de 6,11 mA e pico de 9,4 mA no Cenário I, enquanto o HORS, com 832 B de assinatura, teve média de 6,37 mA e pico de 13,4 mA. Isso indica que a corrente média é dominada pelo consumo de base e pelo tempo de janela, e não apenas pelo tamanho da assinatura. Além disso, a janela do INA226 inclui 5 s antes e depois da operação e é amostrada a cada 500 ms; portanto, esses valores não devem ser interpretados como energia isolada do algoritmo. 
 
-\subsection{Síntese Comparativa: PC vs. ESP32}
-\label{subsec:sintese_esp}
-
-\textit{[Inserir um parágrafo ou uma tabela consolidada mostrando os trade-offs finais. Exemplo: quais esquemas mantiveram bom desempenho na ESP32? Quais se tornaram inviáveis? Como o tamanho da assinatura impactou o cenário MQTT?]}
-
-\textit{[Conectar com a introdução do trabalho: mostrar que os esquemas mais leves (LOTS, WOTS+) são viáveis para IoT, enquanto os mais complexos (SPHINCS) exigem otimizações ou são mais adequados para o lado do servidor.]}
