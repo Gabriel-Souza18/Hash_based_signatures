@@ -1,0 +1,18 @@
+\contentsline {algorithm}{\numberline {1}{\ignorespaces Geração de Chaves - Lamport OTS}}{19}{algorithm.1}%
+\contentsline {algorithm}{\numberline {2}{\ignorespaces Assinatura - Lamport OTS}}{19}{algorithm.2}%
+\contentsline {algorithm}{\numberline {3}{\ignorespaces Verificação - Lamport OTS}}{19}{algorithm.3}%
+\contentsline {algorithm}{\numberline {4}{\ignorespaces Geração de Chaves --- WOTS+}}{20}{algorithm.4}%
+\contentsline {algorithm}{\numberline {5}{\ignorespaces Assinatura --- WOTS+}}{20}{algorithm.5}%
+\contentsline {algorithm}{\numberline {6}{\ignorespaces Verificação --- WOTS+}}{21}{algorithm.6}%
+\contentsline {algorithm}{\numberline {7}{\ignorespaces Geração de Chaves --- MSS}}{22}{algorithm.7}%
+\contentsline {algorithm}{\numberline {8}{\ignorespaces Assinatura --- MSS}}{22}{algorithm.8}%
+\contentsline {algorithm}{\numberline {9}{\ignorespaces Verificação --- MSS}}{22}{algorithm.9}%
+\contentsline {algorithm}{\numberline {10}{\ignorespaces Assinatura --- HORS}}{23}{algorithm.10}%
+\contentsline {algorithm}{\numberline {11}{\ignorespaces Verificação --- HORS}}{23}{algorithm.11}%
+\contentsline {algorithm}{\numberline {12}{\ignorespaces Seleção de Índices --- HORS / HORST}}{24}{algorithm.12}%
+\contentsline {algorithm}{\numberline {13}{\ignorespaces Geração de Chaves --- HORST}}{25}{algorithm.13}%
+\contentsline {algorithm}{\numberline {14}{\ignorespaces Assinatura --- HORST}}{25}{algorithm.14}%
+\contentsline {algorithm}{\numberline {15}{\ignorespaces Verificação --- HORST}}{26}{algorithm.15}%
+\contentsline {algorithm}{\numberline {16}{\ignorespaces Geração de Chaves --- SPHINCS}}{27}{algorithm.16}%
+\contentsline {algorithm}{\numberline {17}{\ignorespaces Assinatura --- SPHINCS}}{28}{algorithm.17}%
+\contentsline {algorithm}{\numberline {18}{\ignorespaces Verificação --- SPHINCS}}{29}{algorithm.18}%

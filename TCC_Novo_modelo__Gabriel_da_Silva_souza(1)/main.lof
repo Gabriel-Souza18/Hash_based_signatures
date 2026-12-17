@@ -1,0 +1,13 @@
+\babel@toc {brazilian}{}\relax 
+\babel@toc {brazilian}{}\relax 
+\contentsline {figure}{\numberline {1}{\ignorespaces Linha do tempo HBS}}{13}{figure.caption.14}%
+\contentsline {figure}{\numberline {2}{\ignorespaces Tamanhos de chave secreta, chave pública e assinatura por esquema, em escala logarítmica.}}{31}{figure.caption.16}%
+\contentsline {figure}{\numberline {3}{\ignorespaces Comparação direta entre o tamanho da chave pública e o tamanho da assinatura.}}{32}{figure.caption.17}%
+\contentsline {figure}{\numberline {4}{\ignorespaces Comparação dos tempos de assinatura e verificação no PC e na ESP32 (benchmark isolado). O SPHINCS não concluiu o benchmark isolado na ESP32.}}{34}{figure.caption.19}%
+\contentsline {figure}{\numberline {5}{\ignorespaces INA226 --- LOTS: tensão, corrente e potência no benchmark isolado da ESP32.}}{35}{figure.caption.20}%
+\contentsline {figure}{\numberline {6}{\ignorespaces INA226 --- WOTS+: tensão, corrente e potência no benchmark isolado da ESP32.}}{36}{figure.caption.21}%
+\contentsline {figure}{\numberline {7}{\ignorespaces INA226 --- HORS: tensão, corrente e potência no benchmark isolado da ESP32.}}{36}{figure.caption.22}%
+\contentsline {figure}{\numberline {8}{\ignorespaces INA226 --- HORST: tensão, corrente e potência no benchmark isolado da ESP32.}}{37}{figure.caption.23}%
+\contentsline {figure}{\numberline {9}{\ignorespaces INA226 --- MSS: tensão, corrente e potência no benchmark isolado da ESP32.}}{37}{figure.caption.24}%
+\contentsline {figure}{\numberline {10}{\ignorespaces Tempos de processamento nos cenários de comunicação.}}{39}{figure.caption.27}%
+\contentsline {figure}{\numberline {11}{\ignorespaces Corrente média e de pico nos cenários de comunicação. O SPHINCS não foi avaliado no Cenário II.}}{40}{figure.caption.28}%

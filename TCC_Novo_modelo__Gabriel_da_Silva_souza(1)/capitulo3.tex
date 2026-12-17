@@ -3,7 +3,7 @@
 \section{Configuração dos Experimentos no computador} 
 \label{subsubsec:pc_configuracao}
 
-Os testes foram realizados em um computador com processador AMD Ryzen 5 3500U, 8 GB de RAM e sistema operacional Ubuntu 24.04. Os esquemas foram implementados em linguagem C, utilizando as primitivas da biblioteca OpenSSL para as funções de \textit{hash} (SHA-256 e SHA-512) e a biblioteca \texttt{libsodium} para a geração de valores aleatórios.
+Os testes foram realizados em um computador com processador AMD Ryzen 5 3500U e sistema operacional Ubuntu 24.04. Os esquemas foram implementados em linguagem C, utilizando as primitivas da biblioteca OpenSSL para as funções de \textit{hash} (SHA-256 e SHA-512) e a biblioteca \texttt{libsodium} para a geração de valores aleatórios.
 
 Os algoritmos LOTS, WOTS+ e HORS foram executados 200 vezes cada, enquanto os esquemas MSS e HORST, por apresentarem um custo de execução mais elevado (como a geração de árvores de Merkle), foram executados 40 vezes. O SPHINCS também foi executado 40 vezes devido à sua alta complexidade. Os valores apresentados nas tabelas e gráficos correspondem às médias aritméticas das execuções.
 
@@ -11,7 +11,7 @@ As métricas coletadas incluíram os tempos de geração das chaves secreta (SK)
 
 \section{Testes isolados na ESP32 }
 
-Para isolar o custo computacional dos algoritmos da latência de rede, realizamos também testes diretamente na ESP32, sem MQTT. Nesses testes, a ESP32 executa a geração de chaves, a assinatura e a verificação de forma local, e envia as métricas (tempo, número de hashes e uso de RAM) apenas pela porta serial. Esses resultados servem como linha de base para a comparação com o PC, enquanto os cenários com MQTT, descritos a seguir, avaliam o comportamento em condições realistas de comunicação IoT.
+Para isolar o custo computacional dos algoritmos da latência de rede, realizamos também testes diretamente na ESP32, sem MQTT. Nesses testes, a ESP32 executa a geração de chaves, a assinatura e a verificação de forma local, e envia as métricas (tempo e número de hashes) apenas pela porta serial. Esses resultados servem como linha de base para a comparação com o PC, enquanto os cenários com MQTT, descritos a seguir, avaliam o comportamento em condições realistas de comunicação IoT.
 
 \textbf{$(I)$ PC assina, ESP32 verifica.}
 Neste cenário o computador comum gera as chaves, assina uma mensagem, e publica o par de chave pública e mensagem, um ESP recebe a publicação e realiza a verificação, exemplo:
@@ -30,9 +30,7 @@ As seguintes métricas foram coletadas para cada esquema:
   \item Tempo de assinatura: tempo médio para assinar uma mensagem.
   \item Tempo de verificação: tempo médio para verificar uma mensagem com base na chave pública.
   \item Tamanho da chave pública, tamanho da chave privada e tamanho da assinatura (em bytes).
-  \item Uso de memória RAM a cada operação.
-  \item Vazão de dados: quantos bytes por segundo foram transmitidos
-  \item Variação de corrente ao executar os algoritmos 
+  \item Corrente média e de pico ao executar os algoritmos.
   
 \end{itemize}
 \section{LOTS}
@@ -121,7 +119,7 @@ O \textbf{HORS} apresenta a assinatura mais rápida de todas (0,003~ms), pois co
 
 O \textbf{MSS} permite múltiplas assinaturas com uma única chave pública, ao custo de um \textit{setup} caro: 30~ms para gerar as folhas WOTS+ e montar a árvore com 1024 folhas. A chave pública é mínima (76~B), enquanto a chave secreta é a maior da comparação (143~KB) por armazenar as folhas completas. A assinatura (9,5~KB) inclui o caminho de autenticação de altura 10.
 
-O \textbf{HORST} é \textit{stateless} e tem chave pública de apenas 32~B. Sua assinatura (9,15~KB) é ligeiramente menor que a do MSS, mas seu tempo de assinatura (2,598~ms) é cerca de 2,7 vezes maior. Isso decorre de uma escolha de implementação descrita na Metodologia: a árvore é reconstruída a cada assinatura em vez de mantida em memória, o que reduz o consumo de RAM, mas duplica o esforço de \textit{hashing} da geração de chaves.
+O \textbf{HORST} é \textit{stateless} e tem chave pública de apenas 32~B. Sua assinatura (9,15~KB) é ligeiramente menor que a do MSS, mas seu tempo de assinatura (2,598~ms) é cerca de 2,7 vezes maior. Isso decorre de uma escolha de implementação descrita na Metodologia: a árvore é reconstruída a cada assinatura em vez de mantida entre operações, o que duplica o esforço de \textit{hashing} da geração de chaves.
 
 O \textbf{SPHINCS} atinge o \textit{stateless} completo. Suas chaves são as menores da comparação (96~B e 64~B), mas a assinatura é a maior (36,8~KB), incluindo a assinatura HORST e a cadeia de 12 assinaturas XMSS que conecta a folha até a raiz da hiper-árvore. Como esperado, é o mais lento em todas as fases: 52~ms para \textit{keygen}, 505~ms para assinatura e 22~ms para verificação. O custo elevado de assinatura reflete as mais de 862 mil chamadas a SHA-256 necessárias para percorrer a estrutura completa.
 
@@ -153,7 +151,7 @@ O LOTS e o HORS ficam no extremo oposto: chaves públicas grandes (16~KB e 32~KB
 
 Os resultados obtidos no PC confirmam o comportamento descrito na literatura: cada esquema resolve uma limitação do seu anterior, mas introduz um novo gargalo. Nenhum dos esquemas avaliados consegue reunir simultaneamente chaves pequenas, suporte a muitas assinaturas (ou assinaturas ilimitadas) e ausência de estado.
 
-Essa matriz de \textit{trade-offs} é o que motiva a avaliação em ambientes com recursos limitados. Na próxima seção, esses mesmos algoritmos serão executados em uma ESP32, permitindo quantificar o impacto do hardware restrito sobre os tempos de execução e o consumo de memória observados nesta linha de base.
+Essa matriz de \textit{trade-offs} é o que motiva a avaliação em ambientes com recursos limitados. Na próxima seção, esses mesmos algoritmos serão executados em uma ESP32, permitindo quantificar o impacto do hardware restrito sobre os tempos de execução observados nesta linha de base.
 
 
 % ---
@@ -241,7 +239,7 @@ A Tabela~\ref{tab:esp_tempo} e a Figura~\ref{fig:bench_tempos} comparam o desemp
     \label{fig:ina_mss}
 \end{figure}
 
-As Figuras~\ref{fig:ina_lots} a~\ref{fig:ina_mss} mostram tensão, corrente e potência de cada esquema durante a execução. A corrente de repouso fica em torno de 5,3 mA e sobe para cerca de 7,0 mA durante as operações; a potência acompanha essa variação. Cada figura possui linhas verticais que separam cada etapa (geração, assinatura e verificação). Como o INA226 amostra a cada 500 ms, os picos curtos podem não ser capturados; por isso, a análise deve considerar a janela de medição, e não a operação individual.
+As Figuras acima mostram tensão, corrente e potência de cada esquema durante a execução. A corrente de repouso fica em torno de 5,3 mA e sobe para cerca de 7,0 mA durante as operações; a potência acompanha essa variação. Cada figura possui linhas verticais que separam cada etapa (geração, assinatura e verificação). Como o INA226 amostra a cada 500 ms, os picos curtos podem não ser capturados; por isso, a análise deve considerar a janela de medição, e não a operação individual.
 
 \subsection{Testes com MQTT (Sistema Completo)}
 \label{subsec:esp_mqtt}
@@ -291,21 +289,21 @@ No Cenário I, a assinatura no PC tem custo muito baixo, entre 0,007 ms e 523,53
     \resizebox{\linewidth}{!}{%
     \begin{tabular}{l|cc|c|c|cc}
         \toprule
-        \textbf{Esquema} & \textbf{Assinatura ESP (ms)} & \textbf{Verificação PC (ms)} & \textbf{Pacote (B)} & \textbf{Duração INA (s)} & \textbf{Corrente média (mA)} & \textbf{Corrente de pico (mA)} \\
+        \textbf{Esquema} & \textbf{Assinatura ESP (ms)} & \textbf{Verificação PC (ms)} & \textbf{Corrente média (mA)} & \textbf{Corrente de pico (mA)} \\
         \midrule
-        LOTS    & 0,074   & 0,349 & 24\,635 & 11,32 & 5,88  & 15,8 \\
-        WOTS+   & 92,648  & 2,236 & 4\,412  & 11,54 & 6,36  & 12,3 \\
-        HORS    & 0,089   & 0,083 & 33\,647 & 11,41 & 5,79  & 16,5 \\
-        MSS     & 90,731  & 3,309 & 5\,534  & 13,12 & 6,31  & 8,9 \\
-        HORST   & 99,586  & 0,426 & 9\,232  & 11,45 & 12,34 & 13,1 \\
-        SPHINCS & ---     & ---   & ---     & ---   & ---   & --- \\
+        LOTS    & 0,074   & 0,349  & 5,88  & 15,8 \\
+        WOTS+   & 92,648  & 2,236  & 6,36  & 12,3 \\
+        HORS    & 0,089   & 0,083  & 5,79  & 16,5 \\
+        MSS     & 90,731  & 3,309  & 6,31  & 8,9 \\
+        HORST   & 99,586  & 0,426 & 12,34 & 13,1 \\
+        SPHINCS & ---     & ---     & ---   & --- \\
         \bottomrule
     \end{tabular}}
     \par\smallskip
-    {\footnotesize Mediana de três execuções para os tempos; corrente média temporal na janela do INA226, incluindo 5 s de estabilização antes e depois da operação. O pico é o maior valor amostrado entre as três execuções. Pacote calculado como 12 B + mensagem + chave + assinatura.}
+    {\footnotesize Mediana de três execuções para os tempos; O pico é o maior valor amostrado entre as três execuções.}
 \end{table}
 
-No Cenário II, a assinatura na ESP32 passa a dominar o custo. LOTS (0,074 ms) e HORS (0,089 ms) continuam muito rápidos; WOTS+ (92,648 ms), MSS (90,731 ms) e HORST (99,586 ms) ficam próximos de 0,09–0,10 s. A verificação no PC é sempre inferior a 3,4 ms e, portanto, não é o gargalo. Em um cenário de frequência mais alta, WOTS+, MSS e HORST são candidatos; LOTS e HORS são atraentes pelo tempo, mas LOTS é de uso único e HORS é \textit{few-time}, o que limita a quantidade de assinaturas. O SPHINCS não foi medido nesse cenário, pois, nesta implementação atual, ele excede a pilha de memória da ESP32, sendo necessário realizar diversas otimizações no código, o que não foi o objetivo deste trabalho.
+No Cenário II, a assinatura na ESP32 passa a dominar o custo. LOTS (0,074 ms) e HORS (0,089 ms) continuam muito rápidos; WOTS+ (92,648 ms), MSS (90,731 ms) e HORST (99,586 ms) ficam próximos de 0,09–0,10 s. A verificação no PC é sempre inferior a 3,4 ms e, portanto, não é o gargalo. Em um cenário de frequência mais alta, WOTS+, MSS e HORST são candidatos; LOTS e HORS são atraentes pelo tempo, mas LOTS é de uso único e HORS é \textit{few-time}, o que limita a quantidade de assinaturas. O SPHINCS não foi medido nesse cenário, pois, nesta implementação atual, ele excede o limite de pilha da ESP32, sendo necessário realizar diversas otimizações no código, o que não foi o objetivo deste trabalho.
 
 \begin{figure}[ht]
     \centering
@@ -315,7 +313,7 @@ No Cenário II, a assinatura na ESP32 passa a dominar o custo. LOTS (0,074 ms) e
 \end{figure}
 
 \subsection{Corrente Média, Pico}
-\label{subsec:esp_energia_vazao}
+\label{subsec:esp_corrente}
 
 A Figura~\ref{fig:comunicacao_corrente} consolida os dados de corrente média e de pico medidos para cada cenário.
 

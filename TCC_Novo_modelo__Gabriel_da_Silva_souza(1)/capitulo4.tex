@@ -1,16 +1,47 @@
 \chapter[Conclusão]{Conclusão}
+\label{cap:conclusao}
 
-Este é o modelo canônico do curso de Ciência da Computação da UFSJ, use-o sempre para fazer sua monografia.
-Ele é baseado no abnTeX2, que é um conjunto de macros LaTeX para formatação de documentos seguindo as normas da ABNT.
-O abnTeX2 é mantido por Lauro César Araujo e outros colaboradores.
+\section{Retomada do trabalho}
 
-Agradecimentos também ao projeto UCSMONOGRAPH, disponível em \url{https://github.com/henriquebaron/ucsmonograph}, que trouxe soluções elegantes para simplificar o arquivo .tex base (acredite!) trazendo várias definições diretamente para a classe.
+Este trabalho investigou o desempenho de seis esquemas de assinatura digital baseados em \textit{hash} (LOTS, WOTS+, MSS, HORS, HORST e SPHINCS) em um computador convencional e em uma ESP32, com comunicação via MQTT. O objetivo foi comparar o tempo de geração de chaves, assinatura e verificação, o tamanho das assinaturas e a corrente média e de pico, verificando em que medida esses esquemas são viáveis em dispositivos com recursos limitados. Os experimentos foram organizados em um benchmark isolado e em dois cenários de comunicação: PC assina/ESP32 verifica e ESP32 assina/PC verifica. O cenário ESP32 assina/ESP32 verifica não foi avaliado nesta versão.
 
-Para utilizar este modelo em editores online, como o Overleaf, você deve colocar o arquivo \texttt{ufsj-abntex2.cls} na mesma pasta.
-Use o arquivo \texttt{main.tex} como base, irá adiantar seu trabalho.
+\section{Síntese dos resultados}
 
-No Linux, instale os pacotes \texttt{texlive}, \texttt{texlive-latex-extra}, \texttt{texlive-science}, \texttt{texlive-lang-portuguese} e \texttt{biber} para compilar corretamente. O pacote já contem um Makefile para adiantar. Edite as variáveis conforme necessário.
+\subsection{Benchmark isolado no PC e na ESP32}
+
+No benchmark isolado, os resultados confirmaram que os esquemas mais simples possuem menor custo de assinatura, mas deixaram claro que não existe um único esquema adequado a todos os critérios. No PC, LOTS e HORS apresentaram as assinaturas mais rápidas, enquanto MSS e WOTS+ tiveram custo intermediário e HORST e SPHINCS concentraram o maior tempo de assinatura. O SPHINCS foi o esquema mais lento em todas as fases, o que é coerente com a estrutura hierárquica de sua assinatura.
+
+Na ESP32, a degradação em relação ao PC não foi uniforme. As maiores diferenças ocorreram na assinatura do MSS, cerca de 93 vezes mais lenta, e na do WOTS+, cerca de 66 vezes mais lenta, enquanto a verificação do HORST foi cerca de 6 vezes mais lenta. A ordem de verificação observada no PC não se manteve integralmente na ESP32: nessa plataforma, HORS foi o mais rápido, seguido de LOTS, HORST, WOTS+ e MSS. A verificação do HORS, inclusive, foi mais rápida na ESP32 do que no PC; como esse resultado diverge dos demais, ele deve ser confirmado em novas execuções. O SPHINCS não concluiu o benchmark isolado na ESP32.
+
+Esses resultados mostram que a hipótese de que o ranking do PC se manteria na ESP32 foi confirmada apenas em parte. A diferença entre as plataformas não pode ser explicada apenas pelo número de operações de hash, pois a arquitetura, a largura de palavra, o fluxo de execução e a forma de medir o tempo também influenciam os valores observados.
+
+\subsection{Cenários de comunicação MQTT}
+
+Nos cenários de comunicação, o gargalo mudou conforme o lado responsável pela assinatura. No Cenário I, em que o PC assina e a ESP32 verifica, a assinatura no PC teve custo baixo e a verificação na ESP32 passou a dominar o tempo. HORS, LOTS e HORST apresentaram as menores latências de verificação; MSS e WOTS+ ficaram na casa de 0,1 s, e SPHINCS permaneceu muito mais lento, o que o torna mais indicado para aplicações de baixa frequência ou para processamento no lado do servidor.
+
+No Cenário II, em que a ESP32 assina e o PC verifica, a assinatura na ESP32 tornou-se o principal custo. LOTS e HORS assinaram em menos de 0,1 ms; WOTS+, MSS e HORST ficaram próximos de 0,09--0,10 s. A verificação no PC permaneceu sempre abaixo de 3,4 ms e não foi o gargalo. Nesse contexto, WOTS+, MSS e HORST são candidatos para aplicações de frequência moderada, enquanto LOTS e HORS são atraentes pelo tempo de assinatura, mas têm limitações de uso: LOTS é \textit{one-time} e HORS é \textit{few-time}. O SPHINCS não foi medido no Cenário II porque, na implementação atual, excede o limite de pilha da ESP32.
+
+\subsection{Corrente média e de pico}
+
+A corrente média variou pouco entre os algoritmos no Cenário I (5,72--6,37 mA) e no Cenário II (5,79--6,36 mA), com exceção do HORST (12,34 mA), cuja linha de base foi mais alta. Os picos ficaram entre 9,4 e 14,6 mA no Cenário I e entre 8,9 e 16,5 mA no Cenário II. Não foi observada relação monotônica entre o tamanho da assinatura e a corrente: o SPHINCS, com a maior assinatura, teve média de 6,11 mA e pico de 9,4 mA no Cenário I, enquanto o HORS, com assinatura de 832 B, teve média de 6,37 mA e pico de 13,4 mA. Isso indica que a corrente média é influenciada pelo consumo de base e pelo tempo da janela, e não apenas pelo tamanho da assinatura.
+
+A janela do INA226 inclui 5 s antes e depois da operação e é amostrada a cada 500 ms. Por isso, os valores apresentados não devem ser interpretados como energia isolada do algoritmo, e os picos curtos podem não ser capturados.
+
+\section{Limitações}
+
+Os resultados devem ser interpretados com algumas ressalvas. No PC, foram realizadas 200 execuções para LOTS, WOTS+ e HORS e 40 para MSS, HORST e SPHINCS; há outliers, como a verificação do HORS com 3,045 ms em uma execução, o que afeta a média. Na ESP32, o SPHINCS não concluiu o benchmark isolado nem foi testado no Cenário II. A medição de corrente é feita em janelas que incluem os períodos de estabilização e possui amostragem de 500 ms, de modo que não representa a energia de uma operação individual. Além disso, o tempo de rede, a vazão, o overhead MQTT e o cenário ESP32 assina/ESP32 verifica não foram avaliados.
+
+A comparação entre PC e ESP32 também envolve arquiteturas e métodos de medição diferentes. No PC, os tempos foram obtidos com \textit{clock} da biblioteca padrão e medições no próprio processo; na ESP32, foram usados \texttt{micros()} e \texttt{esp\_timer\_get\_time()}. Essas diferenças não invalidam a comparação, mas impedem que os valores sejam tratados como grandezas absolutas da arquitetura.
+
+\section{Considerações finais}
+
+Diante dos resultados, é possível concluir que os esquemas baseados em \textit{hash} são viáveis em dispositivos IoT como a ESP32, mas com escolhas dependentes do cenário. LOTS e HORS oferecem as assinaturas mais rápidas, porém LOTS é de uso único e HORS é \textit{few-time}; WOTS+ mantém tamanho moderado, mas também é de uso único; MSS e HORST oferecem mais assinaturas, ao custo de assinaturas maiores e de maior tempo de processamento; SPHINCS é o esquema mais pesado e, por isso, é mais adequado a cenários de baixa frequência ou ao lado do servidor.
+
+O trabalho contribuiu ao medir, implementar e comparar os seis esquemas nas duas plataformas, com dois cenários de comunicação e com uma análise de corrente. Os objetivos propostos foram atendidos para esses dois cenários, mas a avaliação ainda é parcial em razão das limitações descritas e da ausência do cenário ESP32 assina/ESP32 verifica.
 
 \section*{Trabalhos Futuros}
 
-O cenário em que uma ESP32 assina e outra ESP32 verifica não foi avaliado nesta versão em razão do tempo disponível. Como trabalho futuro, pretende-se implementar e medir esse cenário, incluindo tempo de processamento, tamanho do pacote MQTT e consumo energético.
+Como trabalho futuro, pretende-se implementar e medir o cenário em que uma ESP32 assina e outra ESP32 verifica, incluindo tempo de processamento, tamanho do pacote MQTT e corrente. Também se pretende otimizar o SPHINCS na ESP32, especialmente o uso de pilha, para permitir o benchmark isolado e o Cenário II.
+
+Outras possibilidades incluem realizar testes na ESP32 com outros esquemas, inclusive esquemas de outras famílias de assinaturas digitais pós-quânticas, como os baseados em reticulados (\textit{lattice-based}) e em códigos (\textit{code-based}), além de esquemas baseados em \textit{hash} mais atuais, como XMSS e SLH-DSA.
+

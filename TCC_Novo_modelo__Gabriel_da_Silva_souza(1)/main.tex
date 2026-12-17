@@ -53,26 +53,29 @@
 %    Formato: {texto}{palavras-chave separadas por ponto}
 % =========================================================================
 \textoresumo{%
- A expansão da Internet das Coisas (IoT) tem levado à adoção de dispositivos de baixo poder computacional em diversas áreas, como saúde, agronomia, indústria, etc. Garantir a autenticidade e integridade da comunicação é essencial, grande parte desses sistemas ainda utiliza assinaturas digitais baseadas em RSA ou ECDSA, cuja segurança depende de problemas matemáticos que podem ser resolvidos em tempo polinomial por computadores quânticos, conforme demonstrado pelo algoritmo de Shor\cite{shor:1994}. Diante desse risco, este trabalho tem como objetivo medir e comparar o comportamento de esquemas de assinatura digital baseados em funções hash (Lamport, WOTS+, MSS, HORS, HORST e SPHINCS) em hardware de IoT, comparando os resultados aos obtidos em computadores convencionais. Os esquemas serão implementados e testados em um computador de uso geral e em um microcontrolador ESP32, comunicando-se via protocolo MQTT em dois cenários (PC assina/ESP32 verifica e ESP32 assina/PC verifica), medindo-se tempo de geração de chaves, assinatura e verificação, tamanho das assinaturas, consumo de RAM e energia. Espera-se que o ranking de desempenho observado no PC se mantenha no ESP32, com o SPHINCS apresentando o maior consumo de recursos e o WOTS+ o melhor custo-benefício, permitindo identificar quais esquemas são mais adequados a cada cenário de uso restrito.
+ A expansão da Internet das Coisas (IoT) tem levado à adoção de dispositivos de baixo poder computacional em diversas áreas, como saúde, agronomia, indústria, etc. Garantir a autenticidade e integridade da comunicação é essencial, grande parte desses sistemas ainda utiliza assinaturas digitais baseadas em RSA ou ECDSA, cuja segurança depende de problemas matemáticos que podem ser resolvidos em tempo polinomial por computadores quânticos, conforme demonstrado pelo algoritmo de Shor\cite{shor:1994}. Diante desse risco, este trabalho tem como objetivo medir e comparar o comportamento de esquemas de assinatura digital baseados em funções hash (Lamport, WOTS+, MSS, HORS, HORST e SPHINCS) em hardware de IoT, comparando os resultados aos obtidos em computadores convencionais. Os esquemas serão implementados e testados em um computador de uso geral e em um microcontrolador ESP32, comunicando-se via protocolo MQTT em dois cenários (PC assina/ESP32 verifica e ESP32 assina/PC verifica), medindo-se tempo de geração de chaves, assinatura e verificação, tamanho das assinaturas e corrente média e de pico. Espera-se que o ranking de desempenho observado no PC se mantenha no ESP32, com o SPHINCS apresentando o maior custo computacional e o WOTS+ o melhor custo-benefício, permitindo identificar quais esquemas são mais adequados a cada cenário de uso restrito.
 }{Criptografia pós-quântica. Assinaturas digitais baseadas em hash. Internet das Coisas. ESP32.}
 
 \textoabstract{%
-The expansion of the Internet of Things (IoT) has led to the adoption of low-power computing devices in various fields, such as healthcare, agronomy, industry, among others. Ensuring the authenticity and integrity of communication is essential; a large portion of these systems still use digital signatures based on RSA or ECDSA, whose security depends on mathematical problems that can be solved in polynomial time by quantum computers, as demonstrated by Shor's algorithm \cite{shor:1994}. This work aims to measure and compare the behavior of hash-based digital signature schemes (Lamport, WOTS+, MSS, HORS, HORST, and SPHINCS) on IoT hardware, comparing the results to those obtained on conventional computers. The schemes will be implemented and tested on a general-purpose computer and on an ESP32 microcontroller, communicating via the MQTT protocol across two scenarios (PC signs/ESP32 verifies and ESP32 signs/PC verifies), measuring key generation, signing, and verification time, signature size, RAM and energy consumption. The performance ranking observed on the PC is expected to hold on the ESP32, with SPHINCS presenting the highest resource consumption and WOTS+ the best cost-benefit ratio, allowing the identification of which schemes are best suited to each constrained-use scenario.
+The expansion of the Internet of Things (IoT) has led to the adoption of low-power computing devices in various fields, such as healthcare, agronomy, industry, among others. Ensuring the authenticity and integrity of communication is essential; a large portion of these systems still use digital signatures based on RSA or ECDSA, whose security depends on mathematical problems that can be solved in polynomial time by quantum computers, as demonstrated by Shor's algorithm \cite{shor:1994}. This work aims to measure and compare the behavior of hash-based digital signature schemes (Lamport, WOTS+, MSS, HORS, HORST, and SPHINCS) on IoT hardware, comparing the results to those obtained on conventional computers. The schemes will be implemented and tested on a general-purpose computer and on an ESP32 microcontroller, communicating via the MQTT protocol across two scenarios (PC signs/ESP32 verifies and ESP32 signs/PC verifies), measuring key generation, signing, and verification time, signature size, average and peak current. The performance ranking observed on the PC is expected to hold on the ESP32, with SPHINCS presenting the highest computational cost and WOTS+ the best cost-benefit ratio, allowing the identification of which schemes are best suited to each constrained-use scenario.
 }{Post-quantum cryptography. Hash-based digital signatures. Internet of Things. ESP32.}
 
 % =========================================================================
 % 5. ELEMENTOS OPCIONAIS                                         (OPCIONAL)
 %    Apague ou comente (%) os que não quiser usar.
 % =========================================================================
-\textodedicatoria{%
- Dedico este trabalho à minha mãe, meu pai e meu cachorro\dots
-}
+
 
 \textoagradecimentos{%
- Agradeço ao café por me manter acordado durante as longas noites de estudo.
- Também sou grato à internet, por fornecer respostas rápidas para dúvidas
- inesperadas. Por fim, agradeço às playlists de música instrumental, que
- ajudaram a manter o foco e a inspiração ao longo deste trabalho.
+Agradeço, primeiramente, ao meu orientador, Charles, por esclarecer minhas dúvidas e pelas sugestões de melhorias ao longo do desenvolvimento deste trabalho.
+
+À minha namorada, Tamara, agradeço pelo apoio, incentivo e companheirismo, por me ajudar a manter o foco e estar ao meu lado durante toda a minha graduação.
+
+Aos meus amigos que fiz durante a graduação agradeço por sempre deixar os momentos mais leves.
+
+Por fim, agradeço à minha família pelo apoio, incentivo e por estar sempre ao meu lado.
+
+
 }
 
 % Formato: {texto}{autor}
@@ -97,7 +100,6 @@ The expansion of the Internet of Things (IoT) has led to the adoption of low-pow
 \sigla{PK}{Public Key}
 \sigla{PQC}{Post-Quantum Cryptography}
 \sigla{PRF}{Pseudo-Random Function}
-\sigla{RAM}{Random Access Memory}
 \sigla{RSA}{Rivest--Shamir--Adleman}
 \sigla{SHA}{Secure Hash Algorithm}
 \sigla{SK}{Secret Key}
