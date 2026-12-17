@@ -1,0 +1,72 @@
+\changetocdepth {4}
+\babel@toc {brazilian}{}\relax 
+\babel@toc {brazilian}{}\relax 
+\setlength {\cftchapterindent }{\cftlastnumwidth } \setlength {\cftchapternumwidth }{2em}
+\setlength {\cftchapterindent }{\cftlastnumwidth } \setlength {\cftchapternumwidth }{2em}
+\setlength {\cftchapterindent }{\cftlastnumwidth } \setlength {\cftchapternumwidth }{2em}
+\setlength {\cftchapterindent }{\cftlastnumwidth } \setlength {\cftchapternumwidth }{2em}
+\setlength {\cftchapterindent }{\cftlastnumwidth } \setlength {\cftchapternumwidth }{2em}
+\setlength {\cftchapterindent }{\cftlastnumwidth } \setlength {\cftchapternumwidth }{2em}
+\setlength {\cftchapterindent }{\cftlastnumwidth } \setlength {\cftchapternumwidth }{2em}
+\setlength {\cftchapterindent }{0em} \setlength {\cftchapternumwidth }{\cftlastnumwidth }
+\contentsline {chapter}{\chapternumberline {1}Introdução}{12}{chapter.1}%
+\contentsline {section}{\numberline {1.1}Justificativa}{12}{section.1.1}%
+\contentsline {section}{\numberline {1.2}Objetivos}{14}{section.1.2}%
+\setlength {\cftchapterindent }{0em} \setlength {\cftchapternumwidth }{\cftlastnumwidth }
+\contentsline {chapter}{\chapternumberline {2}Revisão de Literatura}{15}{chapter.2}%
+\setlength {\cftchapterindent }{0em} \setlength {\cftchapternumwidth }{\cftlastnumwidth }
+\contentsline {chapter}{\chapternumberline {3}Metodologia}{17}{chapter.3}%
+\contentsline {section}{\numberline {3.1}Configuração dos Experimentos no computador}{17}{section.3.1}%
+\contentsline {section}{\numberline {3.2}Testes isolados na ESP32 }{17}{section.3.2}%
+\contentsline {section}{\numberline {3.3}LOTS}{18}{section.3.3}%
+\contentsline {section}{\numberline {3.4}WOTS+}{19}{section.3.4}%
+\contentsline {section}{\numberline {3.5}MSS}{21}{section.3.5}%
+\contentsline {section}{\numberline {3.6}HORS}{22}{section.3.6}%
+\contentsline {section}{\numberline {3.7}HORST}{24}{section.3.7}%
+\contentsline {section}{\numberline {3.8}SPHINCS}{26}{section.3.8}%
+\contentsline {section}{\numberline {3.9}Declaração sobre uso de Inteligência Artificial}{28}{section.3.9}%
+\setlength {\cftchapterindent }{0em} \setlength {\cftchapternumwidth }{\cftlastnumwidth }
+\contentsline {chapter}{\chapternumberline {4}Resultados}{30}{chapter.4}%
+\contentsline {section}{\numberline {4.1}Resultados Experimentais no Computador}{30}{section.4.1}%
+\contentsline {subsection}{\numberline {4.1.1}Resultados de Tempo}{30}{subsection.4.1.1}%
+\contentsline {subsection}{\numberline {4.1.2}Resultados de Tamanho}{31}{subsection.4.1.2}%
+\contentsline {subsection}{\numberline {4.1.3}Síntese dos \textit {Trade-offs}}{32}{subsection.4.1.3}%
+\contentsline {section}{\numberline {4.2}Resultados Experimentais na ESP32}{33}{section.4.2}%
+\contentsline {subsection}{\numberline {4.2.1}Testes Isolados (Microbenchmark)}{33}{subsection.4.2.1}%
+\contentsline {subsubsection}{\numberline {4.2.1.1}Resultados de Tempo}{33}{subsubsection.4.2.1.1}%
+\contentsline {subsubsection}{\numberline {4.2.1.2}Corrente e Potência no Benchmark Isolado}{35}{subsubsection.4.2.1.2}%
+\contentsline {subsection}{\numberline {4.2.2}Testes com MQTT (Sistema Completo)}{38}{subsection.4.2.2}%
+\contentsline {subsubsection}{\numberline {4.2.2.1}Cenário I: PC Assina, ESP32 Verifica}{38}{subsubsection.4.2.2.1}%
+\contentsline {subsubsection}{\numberline {4.2.2.2}Cenário II: ESP32 Assina, PC Verifica}{38}{subsubsection.4.2.2.2}%
+\contentsline {subsection}{\numberline {4.2.3}Corrente Média, Pico}{39}{subsection.4.2.3}%
+\setlength {\cftchapterindent }{0em} \setlength {\cftchapternumwidth }{\cftlastnumwidth }
+\contentsline {chapter}{\chapternumberline {5}Conclusão}{41}{chapter.5}%
+\contentsline {section}{\numberline {5.1}Retomada do trabalho}{41}{section.5.1}%
+\contentsline {section}{\numberline {5.2}Síntese dos resultados}{41}{section.5.2}%
+\contentsline {subsection}{\numberline {5.2.1}Benchmark isolado no PC e na ESP32}{41}{subsection.5.2.1}%
+\contentsline {subsection}{\numberline {5.2.2}Cenários de comunicação MQTT}{42}{subsection.5.2.2}%
+\contentsline {subsection}{\numberline {5.2.3}Corrente média e de pico}{42}{subsection.5.2.3}%
+\contentsline {section}{\numberline {5.3}Limitações}{42}{section.5.3}%
+\contentsline {section}{\numberline {5.4}Considerações finais}{43}{section.5.4}%
+\vspace {\cftbeforechapterskip }
+\setlength {\cftchapterindent }{\cftlastnumwidth } \setlength {\cftchapternumwidth }{2em}
+\contentsline {chapter}{Refer\^encias}{44}{section*.32}%
+\renewcommand *{\cftappendixname }{AP\^ENDICE \space }
+\setlength {\cftchapterindent }{0em} \setlength {\cftchapternumwidth }{\cftlastnumwidth }
+\setlength {\cftchapterindent }{\cftlastnumwidth } \setlength {\cftchapternumwidth }{2em}
+\cftinsert {A}
+\contentsline {appendix}{\chapternumberline {A}Primeiro Apêndice}{46}{appendix.A}%
+\setlength {\cftchapterindent }{0em} \setlength {\cftchapternumwidth }{\cftlastnumwidth }
+\setlength {\cftchapterindent }{\cftlastnumwidth } \setlength {\cftchapternumwidth }{2em}
+\cftinsert {A}
+\contentsline {appendix}{\chapternumberline {B}Segundo Apêndice}{47}{appendix.B}%
+\cftinsert {AAA}
+\renewcommand *{\cftappendixname }{ANEXO \space }
+\setlength {\cftchapterindent }{0em} \setlength {\cftchapternumwidth }{\cftlastnumwidth }
+\setlength {\cftchapterindent }{\cftlastnumwidth } \setlength {\cftchapternumwidth }{2em}
+\cftinsert {A}
+\contentsline {appendix}{\chapternumberline {A}Primeiro Anexo}{48}{appendix.anexochapback.1}%
+\setlength {\cftchapterindent }{0em} \setlength {\cftchapternumwidth }{\cftlastnumwidth }
+\setlength {\cftchapterindent }{\cftlastnumwidth } \setlength {\cftchapternumwidth }{2em}
+\cftinsert {A}
+\contentsline {appendix}{\chapternumberline {B}Segundo Anexo}{49}{appendix.anexochapback.2}%

@@ -77,9 +77,9 @@ Na verificação, o \textit{digest} da mensagem é validado com a assinatura HOR
 \section{Declaração sobre uso de Inteligência Artificial}
 
 
-Para a produção deste trabalho, foram utilizados os modelos Sonnet 5.5 (Anthropic) e  Gemini 3.8 Flash (Google) para auxiliar no debug e desenvolvimento dos códigos, o Deepseek  foi usado para auxiliar na organização e manutenção do cronograma, além de revisão textual. Todo conteúdo gerado pela ferramenta foi revisado criticamente pelo autor, que assume integral responsabilidade pelo trabalho final.
+Para a produção deste trabalho, foram utilizados os modelos Sonnet 5.5 (Anthropic) e  Gemini 3.8 Flash (Google) para auxiliar no debug e desenvolvimento dos códigos, o DeepSeek  foi usado para auxiliar na organização e manutenção do cronograma, além de revisão textual. Todo conteúdo gerado pela ferramenta foi revisado criticamente pelo autor, que assume integral responsabilidade pelo trabalho final.
 
-
+    
 \chapter{Resultados}
 \section{Resultados Experimentais no Computador}
 \label{sec:resultados_pc}
@@ -169,11 +169,11 @@ Nesta etapa, cada algoritmo foi executado diretamente na ESP32, sem o uso de MQT
 
 \subsubsection{Resultados de Tempo}
 
-A Tabela~\ref{tab:esp_tempo} compara os tempos médios de geração de chaves, assinatura e verificação no PC e na ESP32. Os tempos da ESP32 correspondem ao benchmark isolado, sem MQTT.
+A Tabela~\ref{tab:esp_tempo} compara as medianas dos tempos de geração de chaves, assinatura e verificação no PC e na ESP32. Os tempos da ESP32 correspondem ao benchmark isolado, sem MQTT.
 
 \begin{table}[ht]
     \centering
-    \caption{Comparação de tempos médios (em milissegundos) entre PC e ESP32}
+    \caption{Comparação das medianas do tempo(em milissegundos) entre PC e ESP32}
     \label{tab:esp_tempo}
     \renewcommand{\arraystretch}{1.1}
     \begin{tabular}{l|cc|cc}
@@ -283,7 +283,7 @@ No Cenário I, a assinatura no PC tem custo muito baixo, entre 0,007 ms e 523,53
 % ============================================================
 \begin{table}[ht]
     \centering
-    \caption{Cenário II (ESP32 assina, PC verifica): processamento, pacote, corrente média e pico}
+    \caption{Cenário II (ESP32 assina, PC verifica): processamento, corrente média e pico}
     \label{tab:cenario2}
     \renewcommand{\arraystretch}{1.1}
     \resizebox{\linewidth}{!}{%

@@ -1,0 +1,606 @@
+% $ biblatex auxiliary file $
+% $ biblatex bbl format version 3.2 $
+% Do not modify the above lines!
+%
+% This is an auxiliary file used by the 'biblatex' package.
+% This file may safely be deleted. It will be recreated by
+% biber as required.
+%
+\begingroup
+\makeatletter
+\@ifundefined{ver@biblatex.sty}
+  {\@latex@error
+     {Missing 'biblatex' package}
+     {The bibliography requires the 'biblatex' package.}
+      \aftergroup\endinput}
+  {}
+\endgroup
+
+
+\refsection{0}
+  \datalist[entry]{nty/global//global/global}
+    \entry{abdullah2018}{inproceedings}{}
+      \name{author}{3}{}{%
+        {{un=0,uniquepart=base,hash=ecacad5e1b98703a3e6907664fc0ce36}{%
+           family={Abdullah},
+           familyi={A\bibinitperiod},
+           given={Ghazi\bibnamedelima Muhammad},
+           giveni={G\bibinitperiod\bibinitdelim M\bibinitperiod},
+           givenun=0}}%
+        {{un=0,uniquepart=base,hash=2ecd9488da0f1fd51efc27c070eeede3}{%
+           family={Mehmood},
+           familyi={M\bibinitperiod},
+           given={Quzal},
+           giveni={Q\bibinitperiod},
+           givenun=0}}%
+        {{un=0,uniquepart=base,hash=0e1917fef0f3dba9f481321b0db41966}{%
+           family={Khan},
+           familyi={K\bibinitperiod},
+           given={Chaudry\bibnamedelimb Bilal\bibnamedelima Ahmad},
+           giveni={C\bibinitperiod\bibinitdelim B\bibinitperiod\bibinitdelim A\bibinitperiod},
+           givenun=0}}%
+      }
+      \strng{namehash}{f5052ee431f7e6bdbb147c40e5d7047d}
+      \strng{fullhash}{f5052ee431f7e6bdbb147c40e5d7047d}
+      \strng{bibnamehash}{f5052ee431f7e6bdbb147c40e5d7047d}
+      \strng{authorbibnamehash}{f5052ee431f7e6bdbb147c40e5d7047d}
+      \strng{authornamehash}{f5052ee431f7e6bdbb147c40e5d7047d}
+      \strng{authorfullhash}{f5052ee431f7e6bdbb147c40e5d7047d}
+      \field{sortinit}{A}
+      \field{sortinithash}{2f401846e2029bad6b3ecc16d50031e2}
+      \field{extradatescope}{labelyear}
+      \field{labeldatesource}{}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{booktitle}{2018 International Conference on Computing, Mathematics and Engineering Technologies (iCoMET)}
+      \field{title}{Adoption of {Lamport} Signature Scheme to Implement Digital Signatures in {IoT}}
+      \field{year}{2018}
+    \endentry
+    \entry{mqtt2014}{report}{}
+      \name{author}{2}{}{%
+        {{un=0,uniquepart=base,hash=cfd3c6c4bb8d76ddc340f7df27a7dc8e}{%
+           family={Banks},
+           familyi={B\bibinitperiod},
+           given={Andrew},
+           giveni={A\bibinitperiod},
+           givenun=0}}%
+        {{un=0,uniquepart=base,hash=91614d6ba26aab8a0c8ea57ccbaed0b1}{%
+           family={Gupta},
+           familyi={G\bibinitperiod},
+           given={Rahul},
+           giveni={R\bibinitperiod},
+           givenun=0}}%
+      }
+      \list{institution}{1}{%
+        {OASIS Standard}%
+      }
+      \strng{namehash}{1c72cfe9338477f90293a80bbdc39067}
+      \strng{fullhash}{1c72cfe9338477f90293a80bbdc39067}
+      \strng{bibnamehash}{1c72cfe9338477f90293a80bbdc39067}
+      \strng{authorbibnamehash}{1c72cfe9338477f90293a80bbdc39067}
+      \strng{authornamehash}{1c72cfe9338477f90293a80bbdc39067}
+      \strng{authorfullhash}{1c72cfe9338477f90293a80bbdc39067}
+      \field{sortinit}{B}
+      \field{sortinithash}{d7095fff47cda75ca2589920aae98399}
+      \field{extradatescope}{labelyear}
+      \field{labeldatesource}{}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{title}{{MQTT Version 3.1.1}}
+      \field{type}{techreport}
+      \field{year}{2014}
+      \verb{urlraw}
+      \verb http://docs.oasis-open.org/mqtt/mqtt/v3.1.1/os/mqtt-v3.1.1-os.html
+      \endverb
+      \verb{url}
+      \verb http://docs.oasis-open.org/mqtt/mqtt/v3.1.1/os/mqtt-v3.1.1-os.html
+      \endverb
+    \endentry
+    \entry{bernstein2015sphincs}{inproceedings}{}
+      \name{author}{9}{}{%
+        {{un=0,uniquepart=base,hash=cc77f8b5fa3840f90938819e591aae07}{%
+           family={Bernstein},
+           familyi={B\bibinitperiod},
+           given={Daniel\bibnamedelima J},
+           giveni={D\bibinitperiod\bibinitdelim J\bibinitperiod},
+           givenun=0}}%
+        {{un=0,uniquepart=base,hash=1c1095c9d1e61240ce94aa7bde05c36f}{%
+           family={Hopwood},
+           familyi={H\bibinitperiod},
+           given={Daira},
+           giveni={D\bibinitperiod},
+           givenun=0}}%
+        {{un=0,uniquepart=base,hash=e07df980cdbfba600caca198384a3e85}{%
+           family={Hülsing},
+           familyi={H\bibinitperiod},
+           given={Andreas},
+           giveni={A\bibinitperiod},
+           givenun=0}}%
+        {{un=0,uniquepart=base,hash=2c76d81f56d9dce0a910572140690325}{%
+           family={Lange},
+           familyi={L\bibinitperiod},
+           given={Tanja},
+           giveni={T\bibinitperiod},
+           givenun=0}}%
+        {{un=0,uniquepart=base,hash=bb5b512ed728a3c1bb3aa19834ddc78c}{%
+           family={Niederhagen},
+           familyi={N\bibinitperiod},
+           given={Ruben},
+           giveni={R\bibinitperiod},
+           givenun=0}}%
+        {{un=0,uniquepart=base,hash=48b46846e8a08ddd9555bc581d1caf44}{%
+           family={Papachristodoulou},
+           familyi={P\bibinitperiod},
+           given={Louiza},
+           giveni={L\bibinitperiod},
+           givenun=0}}%
+        {{un=0,uniquepart=base,hash=011cc96822d7baa0be7b01124f4ed55c}{%
+           family={Schneider},
+           familyi={S\bibinitperiod},
+           given={Michael},
+           giveni={M\bibinitperiod},
+           givenun=0}}%
+        {{un=0,uniquepart=base,hash=d73f5269a295977070bf92d05cf9415e}{%
+           family={Schwabe},
+           familyi={S\bibinitperiod},
+           given={Peter},
+           giveni={P\bibinitperiod},
+           givenun=0}}%
+        {{un=0,uniquepart=base,hash=abd71820d1e83216b134cbbed4a43666}{%
+           family={Wilcox-O'Hearn},
+           familyi={W\bibinithyphendelim O\bibinitperiod},
+           given={Zooko},
+           giveni={Z\bibinitperiod},
+           givenun=0}}%
+      }
+      \list{organization}{1}{%
+        {Springer}%
+      }
+      \strng{namehash}{ad63d5a879ce705516adb9af26e5193b}
+      \strng{fullhash}{fff234bb998f60715828fc2f2d7515c4}
+      \strng{bibnamehash}{ad63d5a879ce705516adb9af26e5193b}
+      \strng{authorbibnamehash}{ad63d5a879ce705516adb9af26e5193b}
+      \strng{authornamehash}{ad63d5a879ce705516adb9af26e5193b}
+      \strng{authorfullhash}{fff234bb998f60715828fc2f2d7515c4}
+      \field{sortinit}{B}
+      \field{sortinithash}{d7095fff47cda75ca2589920aae98399}
+      \field{extradatescope}{labelyear}
+      \field{labeldatesource}{}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{booktitle}{Annual International Conference on the Theory and Applications of Cryptographic Techniques (EUROCRYPT)}
+      \field{title}{SPHINCS: practical stateless hash-based signatures}
+      \field{year}{2015}
+      \field{pages}{368\bibrangedash 397}
+      \range{pages}{30}
+    \endentry
+    \entry{alfuqaha2015iot}{article}{}
+      \name{author}{5}{}{%
+        {{un=0,uniquepart=base,hash=8868a3dff96deabbbb427b120f6f2281}{%
+           family={Al-Fuqaha},
+           familyi={A\bibinithyphendelim F\bibinitperiod},
+           given={Ala},
+           giveni={A\bibinitperiod},
+           givenun=0}}%
+        {{un=0,uniquepart=base,hash=05189762dbb0ad87814451304904fe83}{%
+           family={Guizani},
+           familyi={G\bibinitperiod},
+           given={Mohsen},
+           giveni={M\bibinitperiod},
+           givenun=0}}%
+        {{un=0,uniquepart=base,hash=e9633357f28c5a519b419b285ed60085}{%
+           family={Mohammadi},
+           familyi={M\bibinitperiod},
+           given={Mehdi},
+           giveni={M\bibinitperiod},
+           givenun=0}}%
+        {{un=0,uniquepart=base,hash=78f10d0d58461308e357653e5408e067}{%
+           family={Aledhari},
+           familyi={A\bibinitperiod},
+           given={Mohammed},
+           giveni={M\bibinitperiod},
+           givenun=0}}%
+        {{un=0,uniquepart=base,hash=50592cee80fe18e8e597d8115457af3a}{%
+           family={Ayyash},
+           familyi={A\bibinitperiod},
+           given={Moussa},
+           giveni={M\bibinitperiod},
+           givenun=0}}%
+      }
+      \strng{namehash}{5a6233599e8a5aa0330c923abaa12bc8}
+      \strng{fullhash}{8ad1c27d8da8a64306a95163916d383f}
+      \strng{bibnamehash}{5a6233599e8a5aa0330c923abaa12bc8}
+      \strng{authorbibnamehash}{5a6233599e8a5aa0330c923abaa12bc8}
+      \strng{authornamehash}{5a6233599e8a5aa0330c923abaa12bc8}
+      \strng{authorfullhash}{8ad1c27d8da8a64306a95163916d383f}
+      \field{sortinit}{F}
+      \field{sortinithash}{2638baaa20439f1b5a8f80c6c08a13b4}
+      \field{extradatescope}{labelyear}
+      \field{labeldatesource}{}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{IEEE Communications Surveys \& Tutorials}
+      \field{number}{4}
+      \field{title}{Internet of Things: A Survey on Enabling Technologies, Protocols, and Applications}
+      \field{volume}{17}
+      \field{year}{2015}
+      \field{pages}{2347\bibrangedash 2376}
+      \range{pages}{30}
+    \endentry
+    \entry{lamport}{report}{}
+      \name{author}{1}{}{%
+        {{un=0,uniquepart=base,hash=5d77435450d10a850a5b58577b9a456b}{%
+           family={Lamport},
+           familyi={L\bibinitperiod},
+           given={Leslie},
+           giveni={L\bibinitperiod},
+           givenun=0}}%
+      }
+      \list{institution}{1}{%
+        {SRI International}%
+      }
+      \strng{namehash}{5d77435450d10a850a5b58577b9a456b}
+      \strng{fullhash}{5d77435450d10a850a5b58577b9a456b}
+      \strng{bibnamehash}{5d77435450d10a850a5b58577b9a456b}
+      \strng{authorbibnamehash}{5d77435450d10a850a5b58577b9a456b}
+      \strng{authornamehash}{5d77435450d10a850a5b58577b9a456b}
+      \strng{authorfullhash}{5d77435450d10a850a5b58577b9a456b}
+      \field{sortinit}{L}
+      \field{sortinithash}{7c47d417cecb1f4bd38d1825c427a61a}
+      \field{extradatescope}{labelyear}
+      \field{labeldatesource}{}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{title}{Constructing digital signatures from a one way function}
+      \field{type}{techreport}
+      \field{year}{1979}
+    \endentry
+    \entry{menezes:1996}{book}{}
+      \name{author}{3}{}{%
+        {{un=0,uniquepart=base,hash=78e2730678cdcdff7cebb4f7d2732ff6}{%
+           family={Menezes},
+           familyi={M\bibinitperiod},
+           given={Alfred\bibnamedelima J.},
+           giveni={A\bibinitperiod\bibinitdelim J\bibinitperiod},
+           givenun=0}}%
+        {{un=0,uniquepart=base,hash=08db271ef76b77d199ec481e0c1dbebd}{%
+           family={Oorschot},
+           familyi={O\bibinitperiod},
+           given={Paul\bibnamedelima C.},
+           giveni={P\bibinitperiod\bibinitdelim C\bibinitperiod},
+           givenun=0,
+           prefix={van},
+           prefixi={v\bibinitperiod},
+           prefixun=0}}%
+        {{un=0,uniquepart=base,hash=e0be458da3b0a0595629254377376159}{%
+           family={Vanstone},
+           familyi={V\bibinitperiod},
+           given={Scott\bibnamedelima A.},
+           giveni={S\bibinitperiod\bibinitdelim A\bibinitperiod},
+           givenun=0}}%
+      }
+      \list{location}{1}{%
+        {Boca Raton, FL, USA}%
+      }
+      \list{publisher}{1}{%
+        {CRC Press}%
+      }
+      \strng{namehash}{c9251763f61f30015e4a71eefdf43f84}
+      \strng{fullhash}{c9251763f61f30015e4a71eefdf43f84}
+      \strng{bibnamehash}{c9251763f61f30015e4a71eefdf43f84}
+      \strng{authorbibnamehash}{c9251763f61f30015e4a71eefdf43f84}
+      \strng{authornamehash}{c9251763f61f30015e4a71eefdf43f84}
+      \strng{authorfullhash}{c9251763f61f30015e4a71eefdf43f84}
+      \field{sortinit}{M}
+      \field{sortinithash}{4625c616857f13d17ce56f7d4f97d451}
+      \field{extradatescope}{labelyear}
+      \field{labeldatesource}{}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{isbn}{0849385237}
+      \field{title}{Handbook of Applied Cryptography}
+      \field{year}{1996}
+    \endentry
+    \entry{merkle1989certified}{inproceedings}{}
+      \name{author}{1}{}{%
+        {{un=0,uniquepart=base,hash=7ce153cbcf9fe4d00b9e06666f55de7a}{%
+           family={Merkle},
+           familyi={M\bibinitperiod},
+           given={Ralph\bibnamedelima C.},
+           giveni={R\bibinitperiod\bibinitdelim C\bibinitperiod},
+           givenun=0}}%
+      }
+      \name{editor}{1}{}{%
+        {{hash=504bb784f2241f359d5030d2ca7f2bdd}{%
+           family={Brassard},
+           familyi={B\bibinitperiod},
+           given={Gilles},
+           giveni={G\bibinitperiod}}}%
+      }
+      \list{publisher}{1}{%
+        {Springer}%
+      }
+      \strng{namehash}{7ce153cbcf9fe4d00b9e06666f55de7a}
+      \strng{fullhash}{7ce153cbcf9fe4d00b9e06666f55de7a}
+      \strng{bibnamehash}{7ce153cbcf9fe4d00b9e06666f55de7a}
+      \strng{authorbibnamehash}{7ce153cbcf9fe4d00b9e06666f55de7a}
+      \strng{authornamehash}{7ce153cbcf9fe4d00b9e06666f55de7a}
+      \strng{authorfullhash}{7ce153cbcf9fe4d00b9e06666f55de7a}
+      \strng{editorbibnamehash}{504bb784f2241f359d5030d2ca7f2bdd}
+      \strng{editornamehash}{504bb784f2241f359d5030d2ca7f2bdd}
+      \strng{editorfullhash}{504bb784f2241f359d5030d2ca7f2bdd}
+      \field{sortinit}{M}
+      \field{sortinithash}{4625c616857f13d17ce56f7d4f97d451}
+      \field{extradatescope}{labelyear}
+      \field{labeldatesource}{}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{booktitle}{Advances in Cryptology --- CRYPTO'89, 9th Annual International Cryptology Conference, Santa Barbara, California, USA, August 20--24, 1989, Proceedings}
+      \field{isbn}{3-540-97317-6}
+      \field{series}{Lecture Notes in Computer Science}
+      \field{title}{A Certified Digital Signature}
+      \field{volume}{435}
+      \field{year}{1989}
+      \field{pages}{218\bibrangedash 238}
+      \range{pages}{21}
+    \endentry
+    \entry{nagata2020}{inproceedings}{}
+      \name{author}{2}{}{%
+        {{un=0,uniquepart=base,hash=7ecf79576a88390bbb3b97abcddccdf1}{%
+           family={Nagata},
+           familyi={N\bibinitperiod},
+           given={Vitor},
+           giveni={V\bibinitperiod},
+           givenun=0}}%
+        {{un=0,uniquepart=base,hash=e181d870eafb03013e3f04b436d6434d}{%
+           family={Henriques},
+           familyi={H\bibinitperiod},
+           given={Marco\bibnamedelimb A.\bibnamedelimi A.},
+           giveni={M\bibinitperiod\bibinitdelim A\bibinitperiod\bibinitdelim A\bibinitperiod},
+           givenun=0}}%
+      }
+      \list{publisher}{1}{%
+        {Sociedade Brasileira de Computação}%
+      }
+      \strng{namehash}{b80493c2e81b3844591c26661819b4a6}
+      \strng{fullhash}{b80493c2e81b3844591c26661819b4a6}
+      \strng{bibnamehash}{b80493c2e81b3844591c26661819b4a6}
+      \strng{authorbibnamehash}{b80493c2e81b3844591c26661819b4a6}
+      \strng{authornamehash}{b80493c2e81b3844591c26661819b4a6}
+      \strng{authorfullhash}{b80493c2e81b3844591c26661819b4a6}
+      \field{sortinit}{N}
+      \field{sortinithash}{22369a73d5f88983a108b63f07f37084}
+      \field{extradatescope}{labelyear}
+      \field{labeldatesource}{}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{booktitle}{Anais do XX Simpósio Brasileiro de Segurança da Informação e de Sistemas Computacionais (SBSeg) -- Workshop de Trabalhos de Iniciação Científica e de Graduação (WTICG)}
+      \field{title}{Estudo comparativo de desempenho em Assinaturas Digitais Pós-Quânticas para plataformas de IoT}
+      \field{year}{2020}
+      \field{pages}{284\bibrangedash 297}
+      \range{pages}{14}
+      \verb{doi}
+      \verb 10.5753/sbseg_estendido.2020.19293
+      \endverb
+    \endentry
+    \entry{nist2016pqc}{report}{}
+      \name{author}{1}{}{%
+        {{un=0,uniquepart=base,hash=ef9cb61878e61d434507444346b29d1a}{%
+           family={{National Institute of Standards and Technology}},
+           familyi={N\bibinitperiod}}}%
+      }
+      \list{institution}{1}{%
+        {NIST}%
+      }
+      \strng{namehash}{ef9cb61878e61d434507444346b29d1a}
+      \strng{fullhash}{ef9cb61878e61d434507444346b29d1a}
+      \strng{bibnamehash}{ef9cb61878e61d434507444346b29d1a}
+      \strng{authorbibnamehash}{ef9cb61878e61d434507444346b29d1a}
+      \strng{authornamehash}{ef9cb61878e61d434507444346b29d1a}
+      \strng{authorfullhash}{ef9cb61878e61d434507444346b29d1a}
+      \field{extraname}{1}
+      \field{sortinit}{N}
+      \field{sortinithash}{22369a73d5f88983a108b63f07f37084}
+      \field{extradatescope}{labelyear}
+      \field{labeldatesource}{}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{number}{NISTIR 8105}
+      \field{title}{Report on Post-Quantum Cryptography}
+      \field{type}{techreport}
+      \field{year}{2016}
+      \verb{doi}
+      \verb 10.6028/NIST.IR.8105
+      \endverb
+      \verb{urlraw}
+      \verb https://nvlpubs.nist.gov/nistpubs/ir/2016/NIST.IR.8105.pdf
+      \endverb
+      \verb{url}
+      \verb https://nvlpubs.nist.gov/nistpubs/ir/2016/NIST.IR.8105.pdf
+      \endverb
+    \endentry
+    \entry{FIPS205}{report}{}
+      \name{author}{1}{}{%
+        {{un=0,uniquepart=base,hash=ef9cb61878e61d434507444346b29d1a}{%
+           family={{National Institute of Standards and Technology}},
+           familyi={N\bibinitperiod}}}%
+      }
+      \list{institution}{1}{%
+        {NIST}%
+      }
+      \strng{namehash}{ef9cb61878e61d434507444346b29d1a}
+      \strng{fullhash}{ef9cb61878e61d434507444346b29d1a}
+      \strng{bibnamehash}{ef9cb61878e61d434507444346b29d1a}
+      \strng{authorbibnamehash}{ef9cb61878e61d434507444346b29d1a}
+      \strng{authornamehash}{ef9cb61878e61d434507444346b29d1a}
+      \strng{authorfullhash}{ef9cb61878e61d434507444346b29d1a}
+      \field{extraname}{2}
+      \field{sortinit}{N}
+      \field{sortinithash}{22369a73d5f88983a108b63f07f37084}
+      \field{extradatescope}{labelyear}
+      \field{labeldatesource}{}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{month}{8}
+      \field{number}{FIPS 205}
+      \field{title}{Stateless Hash-Based Digital Signature Standard}
+      \field{type}{techreport}
+      \field{year}{2024}
+      \verb{doi}
+      \verb 10.6028/NIST.FIPS.205
+      \endverb
+      \verb{urlraw}
+      \verb https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.205.pdf
+      \endverb
+      \verb{url}
+      \verb https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.205.pdf
+      \endverb
+    \endentry
+    \entry{reyzin2002better}{inproceedings}{}
+      \name{author}{2}{}{%
+        {{un=0,uniquepart=base,hash=33bfd322f3ef71fd734a29a0a051ac87}{%
+           family={Reyzin},
+           familyi={R\bibinitperiod},
+           given={Leonid},
+           giveni={L\bibinitperiod},
+           givenun=0}}%
+        {{un=0,uniquepart=base,hash=f1afaecddf6256315e519c3d836df399}{%
+           family={Reyzin},
+           familyi={R\bibinitperiod},
+           given={Natan},
+           giveni={N\bibinitperiod},
+           givenun=0}}%
+      }
+      \strng{namehash}{2659db1d0222cd25d1a02f18a0e214e3}
+      \strng{fullhash}{2659db1d0222cd25d1a02f18a0e214e3}
+      \strng{bibnamehash}{2659db1d0222cd25d1a02f18a0e214e3}
+      \strng{authorbibnamehash}{2659db1d0222cd25d1a02f18a0e214e3}
+      \strng{authornamehash}{2659db1d0222cd25d1a02f18a0e214e3}
+      \strng{authorfullhash}{2659db1d0222cd25d1a02f18a0e214e3}
+      \field{sortinit}{R}
+      \field{sortinithash}{5e1c39a9d46ffb6bebd8f801023a9486}
+      \field{extradatescope}{labelyear}
+      \field{labeldatesource}{}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{booktitle}{Information Security and Privacy (ACISP 2002)}
+      \field{title}{Better than {BiBa}: Short One-Time Signatures with Fast Signing and Verifying}
+      \field{year}{2002}
+      \field{pages}{144\bibrangedash 153}
+      \range{pages}{10}
+    \endentry
+    \entry{shor:1994}{inproceedings}{}
+      \name{author}{1}{}{%
+        {{un=0,uniquepart=base,hash=7082a9c99d5d51479d4cfba6bbac2d30}{%
+           family={Shor},
+           familyi={S\bibinitperiod},
+           given={Peter\bibnamedelima W.},
+           giveni={P\bibinitperiod\bibinitdelim W\bibinitperiod},
+           givenun=0}}%
+      }
+      \list{location}{1}{%
+        {Santa Fe, NM, USA}%
+      }
+      \list{publisher}{1}{%
+        {IEEE}%
+      }
+      \strng{namehash}{7082a9c99d5d51479d4cfba6bbac2d30}
+      \strng{fullhash}{7082a9c99d5d51479d4cfba6bbac2d30}
+      \strng{bibnamehash}{7082a9c99d5d51479d4cfba6bbac2d30}
+      \strng{authorbibnamehash}{7082a9c99d5d51479d4cfba6bbac2d30}
+      \strng{authornamehash}{7082a9c99d5d51479d4cfba6bbac2d30}
+      \strng{authorfullhash}{7082a9c99d5d51479d4cfba6bbac2d30}
+      \field{sortinit}{S}
+      \field{sortinithash}{b164b07b29984b41daf1e85279fbc5ab}
+      \field{extradatescope}{labelyear}
+      \field{labeldatesource}{}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{booktitle}{Proceedings of the 35th Annual Symposium on Foundations of Computer Science (FOCS)}
+      \field{title}{Algorithms for Quantum Computation: Discrete Logarithms and Factoring}
+      \field{year}{1994}
+      \field{pages}{124\bibrangedash 134}
+      \range{pages}{11}
+      \verb{doi}
+      \verb 10.1109/SFCS.1994.365700
+      \endverb
+    \endentry
+    \entry{srivastava2023}{misc}{}
+      \name{author}{3}{}{%
+        {{un=0,uniquepart=base,hash=c7ef2a0bfb26d01f5b3db4e18686fbe0}{%
+           family={Srivastava},
+           familyi={S\bibinitperiod},
+           given={Vikas},
+           giveni={V\bibinitperiod},
+           givenun=0}}%
+        {{un=0,uniquepart=base,hash=69b00a61d2394fe9a998a689960bbc53}{%
+           family={Baksi},
+           familyi={B\bibinitperiod},
+           given={Anubhab},
+           giveni={A\bibinitperiod},
+           givenun=0}}%
+        {{un=0,uniquepart=base,hash=c4020057fe93d106a7c389930260b3f4}{%
+           family={Debnath},
+           familyi={D\bibinitperiod},
+           given={Sumit\bibnamedelima Kumar},
+           giveni={S\bibinitperiod\bibinitdelim K\bibinitperiod},
+           givenun=0}}%
+      }
+      \strng{namehash}{aa752352faf6d1ec4efbc0703715e7db}
+      \strng{fullhash}{aa752352faf6d1ec4efbc0703715e7db}
+      \strng{bibnamehash}{aa752352faf6d1ec4efbc0703715e7db}
+      \strng{authorbibnamehash}{aa752352faf6d1ec4efbc0703715e7db}
+      \strng{authornamehash}{aa752352faf6d1ec4efbc0703715e7db}
+      \strng{authorfullhash}{aa752352faf6d1ec4efbc0703715e7db}
+      \field{sortinit}{S}
+      \field{sortinithash}{b164b07b29984b41daf1e85279fbc5ab}
+      \field{extradatescope}{labelyear}
+      \field{labeldatesource}{}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{howpublished}{Cryptology ePrint Archive, Paper 2023/411}
+      \field{note}{\url{https://eprint.iacr.org/2023/411}}
+      \field{title}{An Overview of Hash Based Signatures}
+      \field{year}{2023}
+    \endentry
+    \entry{tandel:2024}{article}{}
+      \name{author}{2}{}{%
+        {{un=0,uniquepart=base,hash=1fa516fadc363512beaf04e8d8078cb0}{%
+           family={Tandel},
+           familyi={T\bibinitperiod},
+           given={Purvi},
+           giveni={P\bibinitperiod},
+           givenun=0}}%
+        {{un=0,uniquepart=base,hash=fc0581b9b18ab163572bc9baac418be8}{%
+           family={Nasriwala},
+           familyi={N\bibinitperiod},
+           given={Jitendra},
+           giveni={J\bibinitperiod},
+           givenun=0}}%
+      }
+      \list{publisher}{1}{%
+        {Springer}%
+      }
+      \strng{namehash}{8a58c706891a60b1173a945c5838b1bd}
+      \strng{fullhash}{8a58c706891a60b1173a945c5838b1bd}
+      \strng{bibnamehash}{8a58c706891a60b1173a945c5838b1bd}
+      \strng{authorbibnamehash}{8a58c706891a60b1173a945c5838b1bd}
+      \strng{authornamehash}{8a58c706891a60b1173a945c5838b1bd}
+      \strng{authorfullhash}{8a58c706891a60b1173a945c5838b1bd}
+      \field{sortinit}{T}
+      \field{sortinithash}{9af77f0292593c26bde9a56e688eaee9}
+      \field{extradatescope}{labelyear}
+      \field{labeldatesource}{}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{International Journal of Information Security}
+      \field{title}{Secure Authentication Framework for {IoT} Applications Using a Hash-Based Post-Quantum Signature Scheme}
+      \field{volume}{23}
+      \field{year}{2024}
+      \field{pages}{1\bibrangedash 12}
+      \range{pages}{12}
+    \endentry
+  \enddatalist
+\endrefsection
+\endinput
+
