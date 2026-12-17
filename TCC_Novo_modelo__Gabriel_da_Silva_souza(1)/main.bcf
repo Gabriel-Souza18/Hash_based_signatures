@@ -2443,4 +2443,95 @@
     <bcf:datasource type="file" datatype="bibtex" glob="false">bibliografia.bib</bcf:datasource>
   </bcf:bibdata>
   <bcf:section number="0">
-    <bcf:citekey order="1" intorder="1">shor:1994</bcf:
+    <bcf:citekey order="1" intorder="1">shor:1994</bcf:citekey>
+    <bcf:citekey order="2" intorder="1">shor:1994</bcf:citekey>
+    <bcf:citekey order="3" intorder="1">alfuqaha2015iot</bcf:citekey>
+    <bcf:citekey order="4" intorder="1">abdullah2018</bcf:citekey>
+    <bcf:citekey order="5" intorder="1">shor:1994</bcf:citekey>
+    <bcf:citekey order="6" intorder="1">nist2016pqc</bcf:citekey>
+    <bcf:citekey order="7" intorder="1">srivastava2023</bcf:citekey>
+    <bcf:citekey order="8" intorder="1">lamport</bcf:citekey>
+    <bcf:citekey order="9" intorder="1">FIPS205</bcf:citekey>
+    <bcf:citekey order="10" intorder="1">merkle1989certified</bcf:citekey>
+    <bcf:citekey order="11" intorder="1">reyzin2002better</bcf:citekey>
+    <bcf:citekey order="12" intorder="1">alfuqaha2015iot</bcf:citekey>
+    <bcf:citekey order="13" intorder="1">menezes:1996</bcf:citekey>
+    <bcf:citekey order="14" intorder="1">srivastava2023</bcf:citekey>
+    <bcf:citekey order="15" intorder="1">FIPS205</bcf:citekey>
+    <bcf:citekey order="16" intorder="1">tandel:2024</bcf:citekey>
+    <bcf:citekey order="17" intorder="1">abdullah2018</bcf:citekey>
+    <bcf:citekey order="18" intorder="1">lamport</bcf:citekey>
+    <bcf:citekey order="19" intorder="1">nagata2020</bcf:citekey>
+    <bcf:citekey order="20" intorder="1">mqtt2014</bcf:citekey>
+    <bcf:citekey order="21" intorder="1">srivastava2023</bcf:citekey>
+    <bcf:citekey order="22" intorder="1">merkle1989certified</bcf:citekey>
+    <bcf:citekey order="23" intorder="1">reyzin2002better</bcf:citekey>
+    <bcf:citekey order="24" intorder="1">srivastava2023</bcf:citekey>
+    <bcf:citekey order="25" intorder="1">bernstein2015sphincs</bcf:citekey>
+    <bcf:citekeycount count="3">shor:1994</bcf:citekeycount>
+    <bcf:citekeycount count="2">alfuqaha2015iot</bcf:citekeycount>
+    <bcf:citekeycount count="2">abdullah2018</bcf:citekeycount>
+    <bcf:citekeycount count="1">nist2016pqc</bcf:citekeycount>
+    <bcf:citekeycount count="4">srivastava2023</bcf:citekeycount>
+    <bcf:citekeycount count="2">lamport</bcf:citekeycount>
+    <bcf:citekeycount count="2">FIPS205</bcf:citekeycount>
+    <bcf:citekeycount count="2">merkle1989certified</bcf:citekeycount>
+    <bcf:citekeycount count="2">reyzin2002better</bcf:citekeycount>
+    <bcf:citekeycount count="1">menezes:1996</bcf:citekeycount>
+    <bcf:citekeycount count="1">tandel:2024</bcf:citekeycount>
+    <bcf:citekeycount count="1">nagata2020</bcf:citekeycount>
+    <bcf:citekeycount count="1">mqtt2014</bcf:citekeycount>
+    <bcf:citekeycount count="1">bernstein2015sphincs</bcf:citekeycount>
+  </bcf:section>
+  <!-- SORTING TEMPLATES -->
+  <bcf:sortingtemplate name="nty">
+    <bcf:sort order="1">
+      <bcf:sortitem order="1">presort</bcf:sortitem>
+    </bcf:sort>
+    <bcf:sort order="2" final="1">
+      <bcf:sortitem order="1">sortkey</bcf:sortitem>
+    </bcf:sort>
+    <bcf:sort order="3">
+      <bcf:sortitem order="1">sortname</bcf:sortitem>
+      <bcf:sortitem order="2">holder</bcf:sortitem>
+      <bcf:sortitem order="3">author</bcf:sortitem>
+      <bcf:sortitem order="4">editor</bcf:sortitem>
+      <bcf:sortitem order="5">organization</bcf:sortitem>
+      <bcf:sortitem order="6">sorttitle</bcf:sortitem>
+      <bcf:sortitem order="7">issuetitle</bcf:sortitem>
+      <bcf:sortitem order="8">title</bcf:sortitem>
+      <bcf:sortitem order="9">subtitle</bcf:sortitem>
+    </bcf:sort>
+    <bcf:sort order="4">
+      <bcf:sortitem order="1">nameaddon</bcf:sortitem>
+      <bcf:sortitem order="2">sorttitle</bcf:sortitem>
+      <bcf:sortitem order="3">issuetitle</bcf:sortitem>
+      <bcf:sortitem order="4">title</bcf:sortitem>
+      <bcf:sortitem order="5">subtitle</bcf:sortitem>
+    </bcf:sort>
+    <bcf:sort order="5">
+      <bcf:sortitem order="1">sorttitle</bcf:sortitem>
+      <bcf:sortitem order="2">issuetitle</bcf:sortitem>
+      <bcf:sortitem order="3">title</bcf:sortitem>
+      <bcf:sortitem order="4">subtitle</bcf:sortitem>
+    </bcf:sort>
+    <bcf:sort order="6">
+      <bcf:sortitem order="1">sortyear</bcf:sortitem>
+      <bcf:sortitem order="2">year</bcf:sortitem>
+    </bcf:sort>
+    <bcf:sort order="7">
+      <bcf:sortitem order="1" pad_side="left" pad_width="4" pad_char="0">volume</bcf:sortitem>
+      <bcf:sortitem literal="1" order="2">0000</bcf:sortitem>
+    </bcf:sort>
+  </bcf:sortingtemplate>
+  <!-- DATALISTS -->
+  <bcf:datalist section="0"
+                name="nty/global//global/global"
+                type="entry"
+                sortingtemplatename="nty"
+                sortingnamekeytemplatename="global"
+                labelprefix=""
+                uniquenametemplatename="global"
+                labelalphanametemplatename="global">
+  </bcf:datalist>
+</bcf:controlfile>

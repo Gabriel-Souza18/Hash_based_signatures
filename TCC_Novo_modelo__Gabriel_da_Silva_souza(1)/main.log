@@ -1167,7 +1167,7 @@ Package csquotes Info: Checking for multilingual support...
 Package csquotes Info: ... found 'babel' package.
 Package csquotes Info: Adjusting default style.
 Package csquotes Info: Redefining alias 'default' -> 'brazilian'.
-(./main.aux (./capitulo1.aux) (./capitulo2.aux) (./capitulo3.aux) (./capitulo4.aux) (./apendices.aux) (./anexos.aux))
+(./main.aux)
 \openout1 = `main.aux'.
 
 LaTeX Font Info:    Checking defaults for OML/cmm/m/it on input line 115.
@@ -1349,49 +1349,54 @@ Package microtype Info: Character `029' is missing
 
 ] [5
 
-] (./main.lof
-LaTeX Font Info:    Trying to load font information for OT1+lmr on input line 3.
+]
+No file main.lof.
+[6
+
+] (./main.loq) [7
+
+]
+No file main.lot.
+[8
+
+] (./main.loa
+LaTeX Font Info:    Trying to load font information for OT1+lmr on input line 1.
  (/usr/share/texmf/tex/latex/lm/ot1lmr.fd
 File: ot1lmr.fd 2015/05/01 v1.6.1 Font defs for Latin Modern
 )
-LaTeX Font Info:    Trying to load font information for OML+lmm on input line 3.
+LaTeX Font Info:    Trying to load font information for OML+lmm on input line 1.
  (/usr/share/texmf/tex/latex/lm/omllmm.fd
 File: omllmm.fd 2015/05/01 v1.6.1 Font defs for Latin Modern
 )
-LaTeX Font Info:    Trying to load font information for OMS+lmsy on input line 3.
+LaTeX Font Info:    Trying to load font information for OMS+lmsy on input line 1.
  (/usr/share/texmf/tex/latex/lm/omslmsy.fd
 File: omslmsy.fd 2015/05/01 v1.6.1 Font defs for Latin Modern
 )
-LaTeX Font Info:    Trying to load font information for OMX+lmex on input line 3.
+LaTeX Font Info:    Trying to load font information for OMX+lmex on input line 1.
  (/usr/share/texmf/tex/latex/lm/omxlmex.fd
 File: omxlmex.fd 2015/05/01 v1.6.1 Font defs for Latin Modern
 )
 LaTeX Font Info:    External font `lmex10' loaded for size
-(Font)              <12> on input line 3.
+(Font)              <12> on input line 1.
 LaTeX Font Info:    External font `lmex10' loaded for size
-(Font)              <8> on input line 3.
+(Font)              <8> on input line 1.
 LaTeX Font Info:    External font `lmex10' loaded for size
-(Font)              <6> on input line 3.
-) [6
-
-] (./main.lot) [7
-
-] (./main.loa) [8
+(Font)              <6> on input line 1.
+) [9
 
 
-] [9
+] [10
 
 
-] (./main.toc
-LaTeX Font Info:    Font shape `T1/lmss/m/it' in size <12> not available
-(Font)              Font shape `T1/lmss/m/sl' tried instead on input line 33.
- [10
+]
+No file main.toc.
+[11
 
-]) [11]
+]
 \openout2 = `capitulo1.aux'.
 
  (./capitulo1.tex
-<figuras/LinhaDotempo.png, id=269, 852.18375pt x 341.275pt>
+<figuras/LinhaDotempo.png, id=145, 852.18375pt x 341.275pt>
 File: figuras/LinhaDotempo.png Graphic file (type png)
 <use figuras/LinhaDotempo.png>
 Package pdftex.def Info: figuras/LinhaDotempo.png  used on input line 27.
@@ -1446,10 +1451,183 @@ Overfull \hbox (66.91254pt too wide) in paragraph at lines 74--74
 [] $\OML/lmm/m/it/12 current[]msg \OMS/lmsy/m/n/12   []\OT1/lmr/m/n/12 (-20) (\OML/lmm/m/it/12 current[]msg; xmss[]sigs\OT1/lmr/m/n/12 (-20) [\OML/lmm/m/it/12 j\OT1/lmr/m/n/12 (-20) ]\OML/lmm/m/it/12 ; PK:PK[]seed; [] \OT1/lmr/m/n/12 (-20) )$ 
  []
 
-[28] [29] [30
+[28] [29]
+
+LaTeX Warning: Reference `sec:resultados_esp' on page 30 undefined on input line 87.
+
+
+LaTeX Warning: Reference `tab:tempo_pc' on page 30 undefined on input line 93.
+
+[30
 
 ]
-<figuras/fig_tamanhos_geral.png, id=412, 787.743pt x 435.0654pt>
+<figuras/fig_tamanhos_geral.png, id=304, 787.743pt x 435.0654pt>
 File: figuras/fig_tamanhos_geral.png Graphic file (type png)
 <use figuras/fig_tamanhos_geral.png>
-Package pdftex.def Info: figuras/fi
+Package pdftex.def Info: figuras/fig_tamanhos_geral.png  used on input line 131.
+(pdftex.def)             Requested size: 409.49722pt x 226.16891pt.
+
+
+LaTeX Warning: Reference `fig:tamanhos_gerais_pc' on page 31 undefined on input line 136.
+
+[31 <./figuras/fig_tamanhos_geral.png>]
+<figuras/fig_pk_vs_sig.png, id=312, 715.473pt x 426.393pt>
+File: figuras/fig_pk_vs_sig.png Graphic file (type png)
+<use figuras/fig_pk_vs_sig.png>
+Package pdftex.def Info: figuras/fig_pk_vs_sig.png  used on input line 140.
+(pdftex.def)             Requested size: 409.49722pt x 244.04198pt.
+
+
+LaTeX Warning: Reference `fig:pk_vs_sig_pc' on page 32 undefined on input line 145.
+
+LaTeX Font Info:    Font shape `T1/lmss/m/it' in size <14.4> not available
+(Font)              Font shape `T1/lmss/m/sl' tried instead on input line 149.
+[32 <./figuras/fig_pk_vs_sig.png>]
+
+LaTeX Warning: Reference `sec:resultados_pc' on page 33 undefined on input line 168.
+
+
+LaTeX Warning: Reference `tab:esp_tempo' on page 33 undefined on input line 172.
+
+<figuras/fig_benchmark_tempos.png, id=321, 939.51pt x 397.485pt>
+File: figuras/fig_benchmark_tempos.png Graphic file (type png)
+<use figuras/fig_benchmark_tempos.png>
+Package pdftex.def Info: figuras/fig_benchmark_tempos.png  used on input line 197.
+(pdftex.def)             Requested size: 432.24861pt x 182.87564pt.
+[33]
+
+LaTeX Warning: Reference `tab:esp_tempo' on page 34 undefined on input line 202.
+
+
+LaTeX Warning: Reference `fig:bench_tempos' on page 34 undefined on input line 202.
+
+<figuras/fig_ina_lots.png, id=330, 722.7pt x 578.16pt>
+File: figuras/fig_ina_lots.png Graphic file (type png)
+<use figuras/fig_ina_lots.png>
+Package pdftex.def Info: figuras/fig_ina_lots.png  used on input line 209.
+(pdftex.def)             Requested size: 386.75278pt x 309.40517pt.
+[34 <./figuras/fig_benchmark_tempos.png>]
+<figuras/fig_ina_wots.png, id=337, 722.7pt x 578.16pt>
+File: figuras/fig_ina_wots.png Graphic file (type png)
+<use figuras/fig_ina_wots.png>
+Package pdftex.def Info: figuras/fig_ina_wots.png  used on input line 216.
+(pdftex.def)             Requested size: 386.75278pt x 309.40517pt.
+ [35 <./figuras/fig_ina_lots.png>]
+<figuras/fig_ina_hors.png, id=345, 722.7pt x 578.16pt>
+File: figuras/fig_ina_hors.png Graphic file (type png)
+<use figuras/fig_ina_hors.png>
+Package pdftex.def Info: figuras/fig_ina_hors.png  used on input line 223.
+(pdftex.def)             Requested size: 386.75278pt x 309.40517pt.
+<figuras/fig_ina_horst.png, id=346, 722.7pt x 578.16pt>
+File: figuras/fig_ina_horst.png Graphic file (type png)
+<use figuras/fig_ina_horst.png>
+Package pdftex.def Info: figuras/fig_ina_horst.png  used on input line 230.
+(pdftex.def)             Requested size: 386.75278pt x 309.40517pt.
+ [36 <./figuras/fig_ina_wots.png> <./figuras/fig_ina_hors.png>]
+<figuras/fig_ina_mss.png, id=356, 722.7pt x 578.16pt>
+File: figuras/fig_ina_mss.png Graphic file (type png)
+<use figuras/fig_ina_mss.png>
+Package pdftex.def Info: figuras/fig_ina_mss.png  used on input line 237.
+(pdftex.def)             Requested size: 386.75278pt x 309.40517pt.
+ [37 <./figuras/fig_ina_horst.png> <./figuras/fig_ina_mss.png>]
+
+LaTeX Warning: Reference `tab:cenario1' on page 38 undefined on input line 252.
+
+[38]
+<figuras/fig_comunicacao_tempos.png, id=373, 1011.78pt x 433.62pt>
+File: figuras/fig_comunicacao_tempos.png Graphic file (type png)
+<use figuras/fig_comunicacao_tempos.png>
+Package pdftex.def Info: figuras/fig_comunicacao_tempos.png  used on input line 310.
+(pdftex.def)             Requested size: 432.24861pt x 185.24876pt.
+
+
+LaTeX Warning: Reference `fig:comunicacao_corrente' on page 39 undefined on input line 318.
+
+<figuras/fig_comunicacao_corrente.png, id=374, 939.51pt x 397.485pt>
+File: figuras/fig_comunicacao_corrente.png Graphic file (type png)
+<use figuras/fig_comunicacao_corrente.png>
+Package pdftex.def Info: figuras/fig_comunicacao_corrente.png  used on input line 322.
+(pdftex.def)             Requested size: 432.24861pt x 182.87564pt.
+) [39 <./figuras/fig_comunicacao_tempos.png>] [40 <./figuras/fig_comunicacao_corrente.png>]
+\openout2 = `capitulo4.aux'.
+
+ (./capitulo4.tex [41
+
+
+
+
+] [42]) [43] [44
+
+
+
+] [45]
+\openout2 = `apendices.aux'.
+
+ (./apendices.tex [46
+
+
+]) [47
+
+]
+\openout2 = `anexos.aux'.
+
+ (./anexos.tex [48
+
+
+
+
+]) [49
+
+]
+\tf@lof=\write7
+\openout7 = `main.lof'.
+
+\tf@loq=\write8
+\openout8 = `main.loq'.
+
+\tf@lot=\write9
+\openout9 = `main.lot'.
+
+\tf@loa=\write10
+\openout10 = `main.loa'.
+
+\tf@toc=\write11
+\openout11 = `main.toc'.
+
+ (./main.aux (./capitulo1.aux) (./capitulo2.aux) (./capitulo3.aux) (./capitulo4.aux) (./apendices.aux) (./anexos.aux))
+ ***********
+LaTeX2e <2023-11-01> patch level 1
+L3 programming layer <2020/03/25>
+ ***********
+
+
+LaTeX Warning: There were undefined references.
+
+
+LaTeX Warning: Label(s) may have changed. Rerun to get cross-references right.
+
+
+Package biblatex Warning: Please (re)run Biber on the file:
+(biblatex)                main
+(biblatex)                and rerun LaTeX afterwards.
+
+Package logreq Info: Writing requests to 'main.run.xml'.
+\openout1 = `main.run.xml'.
+
+ ) 
+Here is how much of TeX's memory you used:
+ 31499 strings out of 474222
+ 562842 string characters out of 5748733
+ 1945975 words of memory out of 5000000
+ 52902 multiletter control sequences out of 15000+600000
+ 631635 words of font info for 188 fonts, out of 8000000 for 9000
+ 1141 hyphenation exceptions out of 8191
+ 98i,12n,107p,1488b,3967s stack positions out of 10000i,1000n,20000p,200000b,200000s
+</usr/share/texmf/fonts/type1/public/lm/lmbx12.pfb></usr/share/texmf/fonts/type1/public/lm/lmcsc10.pfb></usr/share/texmf/fonts/type1/public/lm/lmex10.pfb></usr/share/texmf/fonts/type1/public/lm/lmmi12.pfb></usr/share/texmf/fonts/type1/public/lm/lmmi8.pfb></usr/share/texmf/fonts/type1/public/lm/lmr10.pfb></usr/share/texmf/fonts/type1/public/lm/lmr12.pfb></usr/share/texmf/fonts/type1/public/lm/lmr6.pfb></usr/share/texmf/fonts/type1/public/lm/lmr8.pfb></usr/share/texmf/fonts/type1/public/lm/lmri10.pfb></usr/share/texmf/fonts/type1/public/lm/lmri12.pfb></usr/share/texmf/fonts/type1/public/lm/lmss12.pfb></usr/share/texmf/fonts/type1/public/lm/lmss17.pfb></usr/share/texmf/fonts/type1/public/lm/lmssbx10.pfb></usr/share/texmf/fonts/type1/public/lm/lmsso12.pfb></usr/share/texmf/fonts/type1/public/lm/lmsy10.pfb></usr/share/texmf/fonts/type1/public/lm/lmtt12.pfb>
+Output written on main.pdf (50 pages, 2279309 bytes).
+PDF statistics:
+ 735 PDF objects out of 1000 (max. 8388607)
+ 616 compressed objects within 7 object streams
+ 164 named destinations out of 1000 (max. 500000)
+ 41941 words of extra memory for PDF output out of 42996 (max. 10000000)
+
