@@ -87,33 +87,12 @@ WOTS concluido na ESP e testado.
 
 Mudar o template novo 
 
-Posivel banca: Milene e Elverton
+Posivel banca: Milene e Michele
+
+
 ---
 
 ## Anotações reunião
 
 
-https://ufsj.edu.br/pic/relatorios.php
-- Preencher formulario 1a,4a, 11a, talvez 17
-ESSA SEMANA
-
-- olhar se artigo, esta no padrão. (Esta no padrão)   
-
-- analisar ataque de canal lateral  (Tava)
-
-- Relatorio ate dia 23 agora
-
-- Terminar ate novembro
-
-- Pesquisar sobre teste de energia para TCC
-
-agy --conversation=4d085b18-2690-49d4-8d92-4aea1ff51210
-
-Tentar calcular a conta de clock por instrução pra ver se os dados estão batendo
-
-Investigar melhor os tempos 
-
-Realizar tstes com mensagens invalidas
-
-Testar cada parte do algortimo separado
-
+marcada a apresentação para o dia 11/02/2026

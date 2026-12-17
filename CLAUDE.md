@@ -81,5 +81,8 @@
 
 ---
 
+
+
+
 **Última atualização:** 25 de junho de 2026  
-**Projeto:** Hash-based Signatures (LOTS, WOTS, MSS, HORS, HORST, SPHINCS)
+**Projeto:** Hash-based Signatures (LOTS, WOTS, MSS, HORS, HORST, SPHINCS)6
