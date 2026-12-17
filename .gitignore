@@ -7,7 +7,6 @@
 *.bin
 *.stdout
 *.valgrind
-*.pdf
 *.aux
 
 readme.md
